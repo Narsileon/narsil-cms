@@ -1,5 +1,5 @@
 import type Alpine from "alpinejs";
-import { createPreviewBridge, type PreviewBridge } from "./core/preview-bridge";
+import { createPreviewBridge, type PreviewBridge } from "../../live-editor/core/preview-bridge";
 
 type LiveEditorWire = {
   addNode: (parentUuid: string, blockId: number) => void;

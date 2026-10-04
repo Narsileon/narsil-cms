@@ -20,7 +20,9 @@ CMS provides content-management models and backend features.
 ├── resources/  # Resources
 │   ├── css/  # Stylesheets
 │   ├── js/  # Alpine and Livewire browser integrations
-│   │   └── live-editor/  # Live Editor preview bridge and Alpine adapter
+│   │   ├── alpine/  # Alpine controllers
+│   │   │   └── live-editor/  # Live Editor controller
+│   │   └── live-editor/  # Live Editor preview bridge
 │   │       └── core/  # Shared preview logic
 │   └── views/  # Blade pages and components
 │       ├── components/  # Blade component groups
