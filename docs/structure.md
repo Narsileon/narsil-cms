@@ -1,18 +1,11 @@
 # Structure
 
-CMS provides content-management models and backend features.
-
 ```text
 .  # Narsil CMS root
 ├── database/  # Database files
 │   └── migrations/  # Database migrations
 ├── docs/  # Documentation
-│   ├── commands/  # Command documentation
-│   │   ├── index.md  # Command index
-│   │   ├── narsil-skills.md  # Narsil Skills check and fix commands
-│   │   └── pint.md  # PHP formatting commands
-│   ├── index.md  # Documentation index
-│   └── structure.md  # Root structure reference
+│   └── commands/  # Command documentation
 ├── lang/  # Translations
 │   ├── de/  # German translations
 │   ├── en/  # English translations
@@ -25,6 +18,7 @@ CMS provides content-management models and backend features.
 │   │   └── live-editor/  # Live Editor preview bridge
 │   │       └── core/  # Shared preview logic
 │   └── views/  # Blade pages and components
+│       ├── builder/  # Builder views
 │       ├── components/  # Blade component groups
 │       │   └── blocks/  # CMS feature blocks
 │       ├── live-editor/  # Live Editor preview views
@@ -33,20 +27,18 @@ CMS provides content-management models and backend features.
 │           └── summary/  # Summary pages
 ├── routes/  # HTTP routes
 └── src/  # PHP source
-    ├── Agents/  # AI agents
     ├── Console/  # Console commands
     │   └── Commands/  # Console commands
-    │       └── stubs/  # Command stubs
     ├── Contracts/  # Contract definitions
     │   ├── Actions/  # Action contract definitions
     │   │   ├── Blocks/  # Block contract definitions
     │   │   ├── Elements/  # Element contract definitions
-    │   │   ├── Entities/  # Entity contract definitions
     │   │   ├── Fields/  # Field contract definitions
     │   │   ├── Footers/  # Footer contract definitions
     │   │   ├── Headers/  # Header contract definitions
     │   │   ├── Hosts/  # Host contract definitions
     │   │   ├── LiveEditor/  # Live editor contract definitions
+    │   │   ├── Pages/  # Page contract definitions
     │   │   ├── Sites/  # Site contract definitions
     │   │   └── Templates/  # Template contract definitions
     │   ├── Forms/  # Form contract definitions
@@ -56,20 +48,18 @@ CMS provides content-management models and backend features.
     │   └── Resources/  # Resource contract definitions
     ├── Database/  # Database files
     │   ├── Factories/  # Eloquent model factories
-    │   ├── Migrations/  # Database migrations
     │   └── Seeders/  # Database seeders
-    │       ├── Blocks/  # Block seeders
-    │       ├── Fields/  # Field seeders
-    │       └── Templates/  # Template seeders
+    │       ├── Blocks/  # Default content block seeders
+    │       └── Fields/  # Default content field seeders
     ├── Definitions/  # Resource definitions
     ├── Enums/  # Application enums
+    │   ├── Forms/  # Form enums
     │   └── SEO/  # SEO enums
     ├── Http/  # HTTP request handling
     │   ├── Collections/  # HTTP collection classes
     │   ├── Controllers/  # HTTP controllers
-    │   │   ├── Collections/  # Collection controllers
-    │   │   ├── Entities/  # Entity controllers
     │   │   ├── LiveEditor/  # Live editor controllers
+    │   │   ├── Pages/  # Page controllers
     │   │   ├── Sitemaps/  # Sitemaps controllers
     │   │   └── Sites/  # Site controllers
     │   │       └── Pages/  # Page controllers
@@ -86,12 +76,12 @@ CMS provides content-management models and backend features.
     │   ├── Actions/  # Action contract implementations
     │   │   ├── Blocks/  # Block contract implementations
     │   │   ├── Elements/  # Element contract implementations
-    │   │   ├── Entities/  # Entity contract implementations
     │   │   ├── Fields/  # Field contract implementations
     │   │   ├── Footers/  # Footer contract implementations
     │   │   ├── Headers/  # Header contract implementations
     │   │   ├── Hosts/  # Host contract implementations
     │   │   ├── LiveEditor/  # Live editor contract implementations
+    │   │   ├── Pages/  # Page contract implementations
     │   │   ├── Sites/  # Site contract implementations
     │   │   └── Templates/  # Template contract implementations
     │   ├── Forms/  # Form contract implementations
@@ -108,7 +98,6 @@ CMS provides content-management models and backend features.
     ├── Livewire/  # Livewire components
     ├── Models/  # Eloquent models
     │   ├── Collections/  # Collection models
-    │   ├── Entities/  # Entity models
     │   ├── Globals/  # Globals models
     │   ├── Hosts/  # Host models
     │   ├── Pages/  # Page models
@@ -117,7 +106,6 @@ CMS provides content-management models and backend features.
     ├── Policies/  # Eloquent model policies
     ├── Providers/  # Laravel service providers
     ├── Services/  # Application services
-    │   ├── Ai/  # AI services
     │   ├── LiveEditor/  # Live Editor services
     │   ├── Pages/  # Page services
     │   └── Sites/  # Site services
@@ -125,6 +113,7 @@ CMS provides content-management models and backend features.
     │   └── Facades/  # Service facades
     ├── Traits/  # Shared traits
     └── View/  # Blade view components
+        ├── Composers/  # View data composers
         └── Components/  # CMS component groups
             └── Blocks/  # CMS feature blocks
 ```

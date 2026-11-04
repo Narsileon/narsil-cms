@@ -7,6 +7,7 @@ namespace Narsil\Cms\Definitions;
 #region USE
 
 use Narsil\Base\Definitions\AbstractModelDefinition;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Forms\RedirectForm;
 use Narsil\Cms\Contracts\Requests\RedirectFormRequest;
 use Narsil\Cms\Implementations\Tables\RedirectTable;
@@ -47,7 +48,7 @@ final class RedirectDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return Redirect::TABLE;
+        return DatabaseService::getUnqualifiedTableName(Redirect::TABLE);
     }
 
     /**

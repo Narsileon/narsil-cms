@@ -8,10 +8,10 @@ namespace Narsil\Cms\Http\Data\Forms;
 
 use Narsil\Base\Http\Data\Forms\ConditionData;
 use Narsil\Base\Http\Data\Forms\FieldsetData as BaseFieldsetData;
-use Narsil\Cms\Models\AbstractCondition;
+use Narsil\Base\Models\Forms\AbstractFormCondition;
+use Narsil\Base\Models\Forms\AbstractFormElement;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\BlockElement;
-use Narsil\Cms\Models\Collections\Element;
 use Narsil\Cms\Models\Collections\Field;
 
 #endregion
@@ -50,24 +50,24 @@ class FieldsetData extends BaseFieldsetData
     }
 
     /**
-     * @param Element $element
+     * @param AbstractFormElement $element
      *
      * @return FieldsetData
      */
-    public static function fromElement(Element $element): FieldsetData
+    public static function fromElement(AbstractFormElement $element): FieldsetData
     {
-        $base = $element->{Element::RELATION_BASE};
+        $base = $element->{AbstractFormElement::RELATION_BASE};
 
         return new FieldsetData(
-            description: $element->{Element::DESCRIPTION} ?? $base->{Block::DESCRIPTION},
-            id: $element->{Element::HANDLE} ?? $base->{Block::HANDLE},
-            label: $element->{Element::LABEL} ?? $base->{Block::LABEL},
-            conditions: $element->{Element::RELATION_CONDITIONS}->map(function ($condition)
+            description: $element->{AbstractFormElement::DESCRIPTION} ?? $base->{Block::DESCRIPTION},
+            id: $element->{AbstractFormElement::HANDLE} ?? $base->{Block::HANDLE},
+            label: $element->{AbstractFormElement::LABEL} ?? $base->{Block::LABEL},
+            conditions: $element->{AbstractFormElement::RELATION_CONDITIONS}->map(function ($condition)
             {
                 return new ConditionData(
-                    handle: $condition->{AbstractCondition::HANDLE},
-                    operator: $condition->{AbstractCondition::OPERATOR},
-                    value: $condition->{AbstractCondition::VALUE},
+                    handle: $condition->{AbstractFormCondition::HANDLE},
+                    operator: $condition->{AbstractFormCondition::OPERATOR},
+                    value: $condition->{AbstractFormCondition::VALUE},
                 );
             })->toArray(),
             elements: $base->{Block::RELATION_ELEMENTS}->map(function ($element)

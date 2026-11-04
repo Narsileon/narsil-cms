@@ -7,9 +7,9 @@ namespace Narsil\Cms\Http\Controllers\Sitemaps;
 #region USE
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Narsil\Cms\Contracts\Requests\SitemapRequest;
 
 #endregion
 
@@ -18,12 +18,12 @@ class SitemapController extends Controller
     #region PUBLIC METHODS
 
     /**
-     * @param Request $request
+     * @param SitemapRequest $request
      * @param string $country
      *
      * @return Response
      */
-    public function __invoke(Request $request, string $country): Response
+    public function __invoke(SitemapRequest $request, string $country): Response
     {
         $host = $request->getHost();
 

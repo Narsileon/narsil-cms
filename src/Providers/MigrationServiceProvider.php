@@ -38,7 +38,7 @@ final class MigrationServiceProvider extends ServiceProvider
      */
     protected function bootEvent(): void
     {
-        if (app()->runningInConsole() && request()->server('argv')[1] === 'migrate:fresh')
+        if (app()->runningInConsole() && (request()->server('argv')[1] ?? null) === 'migrate:fresh')
         {
             DB::statement('DROP SCHEMA IF EXISTS cms CASCADE');
         }

@@ -71,7 +71,7 @@ final class HeadlineFieldSeeder extends Seeder
                 Field::LABEL => 'Headline',
                 Field::TYPE => SelectInputData::TYPE,
                 Field::SETTINGS => [
-                    SelectInputData::DEFAULT_VALUE => 'h4',
+                    SelectInputData::DEFAULT_VALUE => 'h2',
                 ],
             ]);
     }

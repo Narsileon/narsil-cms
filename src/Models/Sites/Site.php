@@ -72,6 +72,13 @@ class Site extends Host
      */
     final public const RELATION_PAGES = 'pages';
 
+    /**
+     * The name of the "site pages" relationship.
+     *
+     * @var string
+     */
+    final public const RELATION_SITE_PAGES = 'sitePages';
+
     #endregion
 
     #endregion
@@ -109,14 +116,15 @@ class Site extends Host
     /**
      * @return HasMany
      */
-    final public function pages(): HasMany
+    final public function sitePages(): HasMany
     {
         return $this
             ->hasMany(
                 SitePage::class,
                 SitePage::SITE_ID,
                 self::ID,
-            );
+            )
+            ->with(SitePage::RELATION_OVERRIDE);
     }
 
     #endregion

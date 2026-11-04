@@ -1,3 +1,7 @@
+@php
+	use Illuminate\Support\Js;
+@endphp
+
 <x-narsil::ui.collapsible.collapsible-root
 	:open="true"
 	{{ $attributes->twMerge('w-full') }}
@@ -64,14 +68,14 @@
 					>
 					<div
 						class="flex items-center"
-						x-show="formLanguage === {{ Illuminate\Support\Js::from($languageValue) }}"
+						x-show="formLanguage === {{ Js::from($languageValue) }}"
 					>
 						<x-narsil::blocks.switch.switch-root
 							:checked="(bool) data_get($activeValues, $languageValue, $languageValue === app()->getLocale())"
 							:name="$builderName . '[' . $itemIndex . '][active][' . $languageValue . ']'"
 							:value="1"
 							data-builder-language="{{ $languageValue }}"
-							x-on:click.capture.prevent.stop="activationDialogOpen = true; pendingLanguage = {{ Illuminate\Support\Js::from($languageValue) }}; pendingValue = !checked"
+							x-on:click.capture.prevent.stop="activationDialogOpen = true; pendingLanguage = {{ Js::from($languageValue) }}; pendingValue = !checked"
 						>
 							<span
 								class="sr-only"
@@ -101,8 +105,8 @@
 					class="shrink-0"
 					size="icon-sm"
 					variant="ghost"
-					x-bind:aria-label="collapsibleOpen ? {{ Illuminate\Support\Js::from(trans('narsil::ui.collapse')) }} :
-					    {{ Illuminate\Support\Js::from(trans('narsil::ui.expand')) }}"
+					x-bind:aria-label="collapsibleOpen ? {{ Js::from(trans('narsil::ui.collapse')) }} :
+					    {{ Js::from(trans('narsil::ui.expand')) }}"
 					x-on:click="collapsibleOpen = !collapsibleOpen"
 				>
 					<x-narsil::ui.icon.icon-root
@@ -150,7 +154,7 @@
 		></div>
 		<section
 			aria-modal="true"
-			class="bg-background text-foreground ring-foreground/10 fixed left-1/2 top-1/2 z-50 grid w-full max-w-xs -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 shadow-lg outline-none ring-1 sm:max-w-sm"
+			class="bg-background text-foreground fixed left-1/2 top-1/2 z-50 grid w-full max-w-xs -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 shadow-lg outline-none sm:max-w-sm"
 			role="alertdialog"
 			x-cloak
 			x-on:keydown.escape.window="activationDialogOpen = false"

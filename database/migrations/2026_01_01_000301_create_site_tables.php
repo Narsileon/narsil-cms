@@ -7,14 +7,9 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Narsil\Cms\Enums\SEO\ChangeFreqEnum;
-use Narsil\Cms\Enums\SEO\OpenGraphTypeEnum;
-use Narsil\Cms\Enums\SEO\RobotsEnum;
-use Narsil\Cms\Enums\SitePageAdapterEnum;
 use Narsil\Cms\Models\Hosts\HostLocaleLanguage;
 use Narsil\Cms\Models\Sites\Site;
 use Narsil\Cms\Models\Sites\SitePage;
-use Narsil\Cms\Models\Sites\SitePageEntity;
 use Narsil\Cms\Models\Sites\SitePageOverride;
 use Narsil\Cms\Models\Sites\SiteUrl;
 
@@ -37,10 +32,6 @@ return new class() extends Migration
         {
             $this->createSitePageOverridesTable();
         }
-        if (!Schema::hasTable(SitePageEntity::TABLE))
-        {
-            $this->createSitePageEntityTable();
-        }
         if (!Schema::hasTable(SiteUrl::TABLE))
         {
             $this->createSiteUrlsTable();
@@ -53,7 +44,6 @@ return new class() extends Migration
     public function down(): void
     {
         Schema::dropIfExists(SiteUrl::TABLE);
-        Schema::dropIfExists(SitePageEntity::TABLE);
         Schema::dropIfExists(SitePageOverride::TABLE);
         Schema::dropIfExists(SitePage::TABLE);
     }
@@ -61,27 +51,6 @@ return new class() extends Migration
     #endregion
 
     #region PRIVATE METHODS
-
-    /**
-     * @return void
-     */
-    private function createSitePageEntityTable(): void
-    {
-        Schema::create(SitePageEntity::TABLE, function (Blueprint $blueprint)
-        {
-            $blueprint
-                ->uuid(SitePageEntity::UUID)
-                ->primary();
-            $blueprint
-                ->foreignId(SitePageEntity::SITE_PAGE_ID)
-                ->constrained(SitePage::TABLE, SitePage::ID)
-                ->cascadeOnDelete();
-            $blueprint
-                ->string(SitePageEntity::LANGUAGE);
-            $blueprint
-                ->morphs(SitePageEntity::RELATION_TARGET);
-        });
-    }
 
     /**
      * @return void
@@ -146,42 +115,11 @@ return new class() extends Migration
                 ->bigInteger(SitePage::RIGHT_ID)
                 ->nullable();
             $blueprint
-                ->jsonb(SitePage::TITLE);
-            $blueprint
-                ->jsonb(SitePage::SLUG);
-            $blueprint
-                ->enum(SitePage::ADAPTER, SitePageAdapterEnum::values())
-                ->default(SitePageAdapterEnum::ENTITY->value);
-            $blueprint
-                ->string(SitePage::COLLECTION)
+                ->uuid(SitePage::DRAFT_PAGE_UUID)
                 ->nullable();
             $blueprint
-                ->jsonb(SitePage::META_DESCRIPTION)
+                ->uuid(SitePage::PUBLISHED_PAGE_UUID)
                 ->nullable();
-            $blueprint
-                ->enum(SitePage::OPEN_GRAPH_TYPE, OpenGraphTypeEnum::values())
-                ->default(OpenGraphTypeEnum::WEBSITE->value);
-            $blueprint
-                ->jsonb(SitePage::OPEN_GRAPH_TITLE)
-                ->nullable();
-            $blueprint
-                ->jsonb(SitePage::OPEN_GRAPH_DESCRIPTION)
-                ->nullable();
-            $blueprint
-                ->string(SitePage::OPEN_GRAPH_IMAGE)
-                ->nullable();
-            $blueprint
-                ->enum(SitePage::ROBOTS, RobotsEnum::values())
-                ->default(RobotsEnum::ALL->value);
-            $blueprint
-                ->enum(SitePage::CHANGE_FREQ, ChangeFreqEnum::values())
-                ->default(ChangeFreqEnum::NEVER->value);
-            $blueprint
-                ->decimal(SitePage::PRIORITY, 3, 2)
-                ->default(1.0);
-            $blueprint
-                ->boolean(SitePage::SHOW_IN_MENU)
-                ->default(true);
             $blueprint
                 ->timestamps();
         });
@@ -226,7 +164,7 @@ return new class() extends Migration
                 ->cascadeOnDelete();
             $blueprint
                 ->string(SiteUrl::URL)
-                ->index();
+                ->unique();
             $blueprint
                 ->timestamps();
         });

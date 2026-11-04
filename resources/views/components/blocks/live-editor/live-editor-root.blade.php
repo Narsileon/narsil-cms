@@ -1,3 +1,7 @@
+@php
+	use Narsil\Base\Enums\RequestMethodEnum;
+@endphp
+
 <div
 	{{ $attributes->twMerge('bg-background text-foreground fixed inset-0 z-50 grid h-dvh min-h-0 grid-rows-[3.25rem_1fr] overflow-hidden') }}
 	data-selected-node-id="{{ $selectedNodeId ?? '' }}"
@@ -72,7 +76,7 @@
 			/>
 			<x-narsil::ui.dropdown-menu.dropdown-menu-root>
 				<x-narsil::ui.dropdown-menu.dropdown-menu-trigger
-					aria-label="{{ trans('narsil-cms::accessibility.user_menu') }}"
+					aria-label="{{ trans('narsil-cms::ui.user_menu') }}"
 					class="hover:bg-accent hover:text-primary focus-visible:ring-ring inline-flex size-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2"
 				>
 					<x-narsil::ui.avatar.avatar-root>
@@ -99,7 +103,7 @@
 							@foreach ($menu as $item)
 								@if (($item['id'] ?? null) === 'settings')
 									<x-narsil::ui.dropdown-menu.dropdown-menu-item
-										x-on:click="$dispatch('open-user-settings'); $dispatch('dialog-open')"
+										x-on:click="$dispatch('open-user-settings')"
 									>
 										<x-narsil::ui.icon.icon-root
 											:name="$item['icon'] ?? ''"
@@ -107,9 +111,7 @@
 										/>
 										{{ $item['label'] }}
 									</x-narsil::ui.dropdown-menu.dropdown-menu-item>
-								@elseif (
-									($item['method'] ?? \Narsil\Base\Enums\RequestMethodEnum::GET->value) ===
-										\Narsil\Base\Enums\RequestMethodEnum::GET->value)
+								@elseif (($item['method'] ?? RequestMethodEnum::GET->value) === RequestMethodEnum::GET->value)
 									<x-narsil::ui.dropdown-menu.dropdown-menu-item
 										:href="route($item['route'], $item['parameters'] ?? [])"
 										wire:navigate
@@ -126,9 +128,7 @@
 										method="POST"
 									>
 										@csrf
-										@if (
-											($item['method'] ?? \Narsil\Base\Enums\RequestMethodEnum::GET->value) !==
-												\Narsil\Base\Enums\RequestMethodEnum::POST->value)
+										@if (($item['method'] ?? RequestMethodEnum::GET->value) !== RequestMethodEnum::POST->value)
 											@method($item['method'])
 										@endif
 										<x-narsil::ui.dropdown-menu.dropdown-menu-item
@@ -156,7 +156,6 @@
 			</x-narsil::ui.dropdown-menu.dropdown-menu-root>
 		</div>
 	</header>
-
 	<div
 		class="grid min-h-0 grid-cols-[280px_minmax(0,1fr)_380px]"
 	>
@@ -176,21 +175,9 @@
 						{{ trans('narsil-cms::live-editor.pages.title') }}
 					</x-narsil::ui.heading.heading-root>
 					@if ($bootstrap['siteHostname'])
-						<x-narsil::ui.button.button-root
-							:as-child="true"
-							:href="route('sites.pages.create', [
-							    'site' => $bootstrap['siteHostname'],
-							    \Narsil\Cms\Models\Sites\SitePage::COUNTRY => $previewCountry,
-							])"
-							aria-label="{{ trans('narsil-cms::live-editor.pages.create') }}"
-							size="icon-sm"
-							variant="ghost"
-						>
-							<x-narsil::ui.icon.icon-root
-								class="size-4"
-								name="fa-regular-plus"
-							/>
-						</x-narsil::ui.button.button-root>
+						<x-narsil-cms::blocks.live-editor.page-create-menu
+							:choices="$bootstrap['createTypes']"
+						/>
 					@endif
 				</div>
 				<div
@@ -264,7 +251,6 @@
 				</div>
 			</div>
 		</aside>
-
 		<main
 			class="bg-muted min-h-0 overflow-hidden"
 		>
@@ -293,7 +279,6 @@
 				</div>
 			@endif
 		</main>
-
 		<aside
 			class="bg-background min-h-0 overflow-hidden border-l"
 		>
@@ -376,6 +361,17 @@
 							/>
 							{{ trans('narsil::ui.save') }}
 						</x-narsil::ui.button.button-root>
+						<x-narsil::ui.button.button-root
+							wire:click="publishPage"
+							wire:loading.attr="disabled"
+						>
+							{{ trans('narsil::ui.publish') }}
+						</x-narsil::ui.button.button-root>
+						<a
+							href="{{ $bootstrap['editUrl'] }}"
+						>
+							{{ trans('narsil::ui.revisions') }}
+						</a>
 					</div>
 					@if (count($bootstrap['pageForm']->languages) > 1)
 						<x-narsil::ui.form.form-language

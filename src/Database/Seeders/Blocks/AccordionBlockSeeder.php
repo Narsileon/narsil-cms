@@ -83,4 +83,5 @@ final class AccordionBlockSeeder extends Seeder
     }
 
     #endregion
+
 }

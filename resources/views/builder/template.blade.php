@@ -1,0 +1,9 @@
+<x-narsil-cms::blocks.input.input-builder-item
+	:block="$block"
+	builder-id="__BUILDER_NAME__.__BUILDER_PATH__"
+	builder-name="__BUILDER_NAME__[__BUILDER_PATH__]"
+	:item="[]"
+	item-index="__BUILDER_INDEX_0__"
+	item-uuid="__BUILDER_UUID_0__"
+	:languages="$languages"
+/>

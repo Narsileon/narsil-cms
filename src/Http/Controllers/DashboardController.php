@@ -7,9 +7,9 @@ namespace Narsil\Cms\Http\Controllers;
 #region USE
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Narsil\Base\Http\Controllers\RenderController;
+use Narsil\Cms\Contracts\Requests\DashboardRequest;
 
 #endregion
 
@@ -18,11 +18,11 @@ class DashboardController extends RenderController
     #region PUBLIC METHODS
 
     /**
-     * @param Request $request
+     * @param DashboardRequest $request
      *
      * @return JsonResponse|View
      */
-    public function __invoke(Request $request): JsonResponse|View
+    public function __invoke(DashboardRequest $request): JsonResponse|View
     {
         return $this->renderBlade('narsil-cms::index');
     }

@@ -6,13 +6,11 @@ namespace Narsil\Cms\Http\Controllers\Sites;
 
 #region USE
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\View\View;
-use Narsil\Base\Enums\AbilityEnum;
 use Narsil\Base\Http\Controllers\RenderController;
+use Narsil\Cms\Contracts\Requests\SiteSummaryRequest;
 use Narsil\Cms\Http\Data\SummaryData;
-use Narsil\Cms\Models\Hosts\Host;
 use Narsil\Cms\Models\Sites\Site;
 
 #endregion
@@ -22,25 +20,23 @@ class SiteSummaryController extends RenderController
     #region PUBLIC METHODS
 
     /**
-     * @param Request $request
+     * @param SiteSummaryRequest $request
      *
      * @return View
      */
-    public function __invoke(Request $request): View
+    public function __invoke(SiteSummaryRequest $request): View
     {
-        $this->authorize(AbilityEnum::VIEW_ANY, Site::class);
-
         $locale = App::getLocale();
 
-        $hosts = Host::query()
-            ->orderBy(Host::LABEL . "->$locale", 'asc')
+        $sites = Site::query()
+            ->orderBy(Site::LABEL . "->$locale", 'asc')
             ->get();
 
-        $items = $hosts->map(function ($host)
+        $items = $sites->map(function (Site $site)
         {
             return new SummaryData(
-                href: route('sites.edit', $host->{Host::HOSTNAME}),
-                name: $host->{Host::LABEL},
+                href: route('sites.edit', $site->getKey()),
+                name: $site->{Site::LABEL},
             );
         });
 

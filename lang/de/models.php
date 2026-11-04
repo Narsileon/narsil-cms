@@ -8,7 +8,6 @@ use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\Field;
 use Narsil\Cms\Models\Collections\Template;
 use Narsil\Cms\Models\Collections\TemplateTab;
-use Narsil\Cms\Models\Entities\Entity;
 use Narsil\Cms\Models\Globals\Footer;
 use Narsil\Cms\Models\Globals\FooterLink;
 use Narsil\Cms\Models\Globals\FooterSocialMedium;
@@ -16,6 +15,7 @@ use Narsil\Cms\Models\Globals\Header;
 use Narsil\Cms\Models\Hosts\Host;
 use Narsil\Cms\Models\Hosts\HostLocale;
 use Narsil\Cms\Models\Hosts\HostLocaleLanguage;
+use Narsil\Cms\Models\Pages\Page;
 use Narsil\Cms\Models\Redirect;
 use Narsil\Cms\Models\Sites\Site;
 use Narsil\Cms\Models\Sites\SitePage;
@@ -25,7 +25,6 @@ use Narsil\Cms\Models\ValidationRule;
 
 return [
     Block::TABLE => 'Block|Blocks',
-    Entity::TABLE => 'Entität|Entitäten',
     Field::TABLE => 'Feld|Felder',
     Footer::TABLE => 'Fußzeile|Fußzeilen',
     FooterLink::TABLE => 'Link|Links',
@@ -34,6 +33,7 @@ return [
     Host::TABLE => 'Host|Hosts',
     HostLocale::TABLE => 'Locale|Locales',
     HostLocaleLanguage::TABLE => 'Sprache|Sprachen',
+    Page::TABLE => 'Seite|Seiten',
     Redirect::TABLE => 'Weiterleitung|Weiterleitungen',
     Site::VIRTUAL_TABLE => 'Webseite|Webseiten',
     SitePage::TABLE => 'Seite|Seiten',

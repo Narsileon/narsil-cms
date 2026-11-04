@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Narsil\Base\Casts\JsonCast;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Narsil\Base\Models\Forms\AbstractInput;
 use Narsil\Cms\Database\Factories\FieldFactory;
 use Narsil\Cms\Models\ValidationRule;
 use Narsil\Cms\Policies\FieldPolicy;
@@ -23,7 +24,7 @@ use Narsil\Cms\Traits\HasValidationRules;
 
 #[UseFactory(FieldFactory::class)]
 #[UsePolicy(FieldPolicy::class)]
-class Field extends BaseElement
+class Field extends AbstractInput
 {
     use HasFactory;
     use HasValidationRules;
@@ -36,31 +37,11 @@ class Field extends BaseElement
     public function __construct(array $attributes = [])
     {
         $this->table = self::TABLE;
-
-        $this->translatable = [
-            self::DESCRIPTION,
-            self::LABEL,
-            self::PLACEHOLDER,
-        ];
-
         $this->with = [
             self::RELATION_BLOCKS,
             self::RELATION_OPTIONS,
             self::RELATION_VALIDATION_RULES,
         ];
-
-        $this->mergeAppends([
-            self::ATTRIBUTE_ICON,
-            self::ATTRIBUTE_IDENTIFIER,
-        ]);
-
-        $this->mergeCasts([
-            self::SETTINGS => JsonCast::class,
-        ]);
-
-        $this->mergeGuarded([
-            self::ID,
-        ]);
 
         parent::__construct($attributes);
     }
@@ -76,38 +57,6 @@ class Field extends BaseElement
      */
     final public const TABLE = 'cms.fields';
 
-    #region • COLUMNS
-
-    /**
-     * The name of the "class name" column.
-     *
-     * @var string
-     */
-    final public const CLASS_NAME = 'class_name';
-
-    /**
-     * The name of the "placeholder" column.
-     *
-     * @var string
-     */
-    final public const PLACEHOLDER = 'placeholder';
-
-    /**
-     * The name of the "settings" column.
-     *
-     * @var string
-     */
-    final public const SETTINGS = 'settings';
-
-    /**
-     * The name of the "type" column.
-     *
-     * @var string
-     */
-    final public const TYPE = 'type';
-
-    #endregion
-
     #region • COUNTS
 
     /**
@@ -117,16 +66,23 @@ class Field extends BaseElement
      */
     final public const COUNT_BLOCKS = 'blocks_count';
 
-    /**
-     * The name of the "options" count.
-     *
-     * @var string
-     */
-    final public const COUNT_OPTIONS = 'options_count';
-
     #endregion
 
     #region • RELATIONS
+
+    /**
+     * The name of the "block elements" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_BLOCK_ELEMENTS = 'block_elements';
+
+    /**
+     * The name of the "template tab elements" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_TEMPLATE_TAB_ELEMENTS = 'template_tab_elements';
 
     /**
      * The name of the "blocks" relation.
@@ -135,13 +91,6 @@ class Field extends BaseElement
      */
     final public const RELATION_BLOCKS = 'blocks';
 
-    /**
-     * The name of the "options" relation.
-     *
-     * @var string
-     */
-    final public const RELATION_OPTIONS = 'options';
-
     #endregion
 
     #endregion
@@ -149,6 +98,34 @@ class Field extends BaseElement
     #region PUBLIC METHODS
 
     #region • RELATIONSHIPS
+
+    /**
+     * @return MorphMany
+     */
+    final public function block_elements(): MorphMany
+    {
+        return $this->morphMany(
+            BlockElement::class,
+            BlockElement::RELATION_BASE,
+            BlockElement::BASE_TYPE,
+            BlockElement::BASE_ID,
+            self::ID
+        );
+    }
+
+    /**
+     * @return MorphMany
+     */
+    final public function template_tab_elements(): MorphMany
+    {
+        return $this->morphMany(
+            TemplateTabElement::class,
+            TemplateTabElement::RELATION_BASE,
+            TemplateTabElement::BASE_TYPE,
+            TemplateTabElement::BASE_ID,
+            self::ID
+        );
+    }
 
     /**
      * @return BelongsToMany

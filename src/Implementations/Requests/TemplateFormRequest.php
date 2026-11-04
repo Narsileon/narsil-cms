@@ -38,7 +38,7 @@ class TemplateFormRequest extends FormRequest implements Contract
     public function rules(): array
     {
         return [
-            Template::TABLE_NAME => [
+            Template::HANDLE => [
                 FormRule::ALPHA_DASH,
                 FormRule::LOWERCASE,
                 FormRule::doesntStartWith('-'),
@@ -46,7 +46,7 @@ class TemplateFormRequest extends FormRequest implements Contract
                 FormRule::REQUIRED,
                 FormRule::unique(
                     Template::class,
-                    Template::TABLE_NAME,
+                    Template::HANDLE,
                 )->ignore($this->template?->{Template::ID}),
             ],
             Template::PLURAL => [

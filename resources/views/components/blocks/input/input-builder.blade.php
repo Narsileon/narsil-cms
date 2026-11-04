@@ -1,16 +1,22 @@
+@php
+	use Illuminate\Support\Js;
+@endphp
+
 <div
 	{{ $attributes->except('options')->twMerge('relative col-span-full flex flex-col items-center justify-center rounded px-4 py-2') }}
 	data-builder-id="{{ $builderKey }}"
 	data-builder-name="{{ $name }}"
 	data-builder-path="{{ $id }}"
+	data-builder-template-error="{{ trans('narsil-cms::errors.descriptions.builder_load_failed') }}"
+	x-bind:aria-busy="templateLoading"
 	x-data="narsilSortableList({
     itemsRef: 'items',
     itemSelector: ':scope > [data-builder-item]',
     templateSelector: ':scope > template[data-builder-template]',
-    indexToken: {{ Illuminate\Support\Js::from($indexToken) }},
-    uuidToken: {{ Illuminate\Support\Js::from($uuidToken) }},
-    prefix: {{ Illuminate\Support\Js::from($name) }},
-    idPrefix: {{ Illuminate\Support\Js::from($id) }},
+    indexToken: {{ Js::from($indexToken) }},
+    uuidToken: {{ Js::from($uuidToken) }},
+    prefix: {{ Js::from($name) }},
+    idPrefix: {{ Js::from($id) }},
     keepEmptyContainer: true,
 })"
 	x-on:narsil-builder-add.window="if ($event.detail.builderId === $el.dataset.builderId) add($event.detail.blockId, $event.detail.placeholderId)"
@@ -28,25 +34,21 @@
 		x-sort:config="{ draggable: '[data-builder-item]' }"
 		x-sort="sync()"
 	>
-		@foreach ($items as $index => $item)
-			@php
-				$itemUuid = data_get($item, 'uuid', 'item-' . $index);
-				$block = $blocks[(string) data_get($item, 'block_id')] ?? null;
-			@endphp
+		@foreach ($items as $index => $entry)
 			<x-narsil-cms::blocks.input.input-builder-add
 				:blocks="$blocks"
 				:builder-id="$builderKey"
-				:class="$index === 0 ? 'mb-2' : 'mt-2 mb-2'"
+				@class(['mb-2', 'mt-2' => $index > 0])
 				:connect-above="$index > 0"
-				:placeholder="$itemUuid"
+				:placeholder="$entry['uuid']"
 			/>
 			<x-narsil-cms::blocks.input.input-builder-item
-				:block="$block"
+				:block="$entry['block']"
 				:builder-id="$id"
 				:builder-name="$name"
 				:item-index="$index"
-				:item-uuid="$itemUuid"
-				:item="$item"
+				:item-uuid="$entry['uuid']"
+				:item="$entry['item']"
 				:languages="$languages"
 			/>
 		@endforeach
@@ -54,27 +56,23 @@
 			<x-narsil-cms::blocks.input.input-builder-add
 				:blocks="$blocks"
 				:builder-id="$builderKey"
-				:class="$items === [] ? '' : 'not-first:mt-2'"
+				@class(['not-first:mt-2' => $items !== []])
 				:connect-above="$items !== []"
 				:tail="true"
 			/>
 		@endif
 	</div>
-	@foreach ($blocks as $block)
+	@foreach ($templateUrls as $blockId => $templateUrl)
 		<template
-			data-builder-template="{{ data_get($block, 'block_id') }}"
-		>
-			<x-narsil-cms::blocks.input.input-builder-item
-				:block="$block"
-				:builder-id="$id"
-				:builder-name="$name"
-				:item-index="$indexToken"
-				:item-uuid="$uuidToken"
-				:item="[]"
-				:languages="$languages"
-			/>
-		</template>
+			data-builder-template="{{ $blockId }}"
+			data-builder-template-url="{{ $templateUrl }}"
+		></template>
 	@endforeach
+	<x-narsil::ui.field.field-error
+		x-cloak
+		x-show="templateError"
+		x-text="templateError"
+	/>
 	<div
 		class="absolute top-0 -z-10 size-full"
 	>

@@ -8,6 +8,7 @@ namespace Narsil\Cms\Definitions;
 
 use Narsil\Base\Definitions\AbstractModelDefinition;
 use Narsil\Base\Enums\ModelHookEventEnum;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Templates\ReplicateTemplate;
 use Narsil\Cms\Contracts\Forms\TemplateForm;
 use Narsil\Cms\Contracts\Requests\TemplateFormRequest;
@@ -109,7 +110,7 @@ final class TemplateDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return 'templates';
+        return DatabaseService::getUnqualifiedTableName(Template::TABLE);
     }
 
     /**

@@ -8,6 +8,7 @@ namespace Narsil\Cms\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Narsil\Base\Services\ModelDefinitionService;
 use Narsil\Base\Services\ModelService;
 
 #endregion
@@ -50,7 +51,16 @@ abstract class BreadcrumbService
 
                 $key = Str::replace('-', '_', (string) $segment);
 
-                $label = ModelService::getTableLabel($key);
+                $definition = app(ModelDefinitionService::class)->findRoute($segment);
+                $table = $key;
+
+                if ($definition)
+                {
+                    $model = $definition->model();
+                    $table = (new $model())->getTable();
+                }
+
+                $label = ModelService::getTableLabel($table);
 
                 if (Str::contains($label, '::'))
                 {

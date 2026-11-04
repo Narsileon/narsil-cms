@@ -8,32 +8,30 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Narsil\Base\Services\DatabaseService;
 use Narsil\Base\Services\ModelRouteRegistrar;
-use Narsil\Cms\Http\Controllers\Collections\CollectionSummaryController;
+use Narsil\Cms\Http\Controllers\Builder\BuilderTemplateController;
 use Narsil\Cms\Http\Controllers\DashboardController;
-use Narsil\Cms\Http\Controllers\Entities\EntityCreateController;
-use Narsil\Cms\Http\Controllers\Entities\EntityDestroyController;
-use Narsil\Cms\Http\Controllers\Entities\EntityDestroyManyController;
-use Narsil\Cms\Http\Controllers\Entities\EntityEditController;
-use Narsil\Cms\Http\Controllers\Entities\EntityIndexController;
-use Narsil\Cms\Http\Controllers\Entities\EntityReplicateController;
-use Narsil\Cms\Http\Controllers\Entities\EntityReplicateManyController;
-use Narsil\Cms\Http\Controllers\Entities\EntitySearchController;
-use Narsil\Cms\Http\Controllers\Entities\EntityStoreController;
-use Narsil\Cms\Http\Controllers\Entities\EntityUnpublishController;
-use Narsil\Cms\Http\Controllers\Entities\EntityUpdateController;
 use Narsil\Cms\Http\Controllers\LiveEditor\LiveEditorShowController;
+use Narsil\Cms\Http\Controllers\Pages\PageEditController;
+use Narsil\Cms\Http\Controllers\Pages\PageIndexController;
+use Narsil\Cms\Http\Controllers\Pages\PageUpdateController;
 use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageCreateController;
 use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageDestroyController;
 use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageEditController;
+use Narsil\Cms\Http\Controllers\Sites\Pages\SitePagePublishController;
+use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageReplicateController;
+use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageRestoreController;
 use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageSearchController;
 use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageStoreController;
+use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageUnpublishController;
 use Narsil\Cms\Http\Controllers\Sites\Pages\SitePageUpdateController;
 use Narsil\Cms\Http\Controllers\Sites\SiteEditController;
+use Narsil\Cms\Http\Controllers\Sites\SiteShowController;
 use Narsil\Cms\Http\Controllers\Sites\SiteSummaryController;
 use Narsil\Cms\Http\Controllers\Sites\SiteUpdateController;
+use Narsil\Cms\Http\Controllers\Templates\TemplateDestroyController;
+use Narsil\Cms\Http\Controllers\Templates\TemplateDestroyManyController;
 use Narsil\Cms\Http\Middleware\CountryMiddleware;
-use Narsil\Cms\Models\Entities\Entity;
-use Narsil\Cms\Models\Sites\Site;
+use Narsil\Cms\Models\Collections\Template;
 use Narsil\Cms\Models\Sites\SitePage;
 
 #endregion
@@ -44,77 +42,75 @@ Route::middleware([
 ])->group(
     function ()
     {
-        $entityTable = Str::slug(DatabaseService::getUnqualifiedTableName(Entity::TABLE));
         $sitePageTable = Str::slug(DatabaseService::getUnqualifiedTableName(SitePage::TABLE));
 
         Route::get('/', DashboardController::class)
             ->name('dashboard');
 
+        Route::get('/builder/{block}/template', BuilderTemplateController::class)
+            ->middleware('signed')
+            ->name('builder.template');
+
+        Route::get('/pages', PageIndexController::class)
+            ->name('pages.summary');
+        Route::get('/pages/{template:handle}', PageIndexController::class)
+            ->name('pages.index');
+        Route::get('/pages/{template:handle}/{sitePage}/edit', PageEditController::class)
+            ->name('pages.edit');
+        Route::patch('/pages/{template:handle}/{sitePage}', PageUpdateController::class)
+            ->name('pages.update');
+
         #region RESOURCES
 
         app(ModelRouteRegistrar::class)->register('Narsil\\Cms\\');
 
-        Route::prefix($entityTable)->name($entityTable . '.')->group(function ()
-        {
-            Route::get('/search', EntitySearchController::class)
-                ->name('search');
-        });
+        Route::delete('/templates/{template}', TemplateDestroyController::class)
+            ->defaults('model', Template::class)
+            ->name('templates.destroy');
+        Route::delete('/templates', TemplateDestroyManyController::class)
+            ->defaults('model', Template::class)
+            ->name('templates.destroy-many');
 
-        Route::prefix(Str::slug(Site::VIRTUAL_TABLE))->name(Str::slug(Site::VIRTUAL_TABLE) . '.')->group(function ()
-        {
-            Route::get('/', SiteSummaryController::class)
-                ->name('summary');
-            Route::get('/{site}/edit', SiteEditController::class)
-                ->middleware(CountryMiddleware::class)
-                ->name('edit');
-            Route::patch('/{site:hostname}', SiteUpdateController::class)
-                ->name('update');
+        Route::get('/sites', SiteSummaryController::class)
+            ->name('sites.summary');
+        Route::get('/sites/{site}', SiteShowController::class)
+            ->name('sites.show');
+        Route::get('/sites/{site}/edit', SiteEditController::class)
+            ->middleware(CountryMiddleware::class)
+            ->name('sites.edit');
+        Route::patch('/sites/{site}', SiteUpdateController::class)
+            ->name('sites.update');
 
-            Route::name('pages.')->group(function ()
-            {
-                Route::get('/{site}/create', SitePageCreateController::class)
-                    ->name('create');
-                Route::post('/{site}', SitePageStoreController::class)
-                    ->name('store');
-                Route::get('/{site}/{sitePage}/edit', SitePageEditController::class)
-                    ->name('edit');
-                Route::patch('/{site}/{sitePage}', SitePageUpdateController::class)
-                    ->name('update');
-                Route::delete('/{site}/{sitePage}', SitePageDestroyController::class)
-                    ->name('destroy');
-            });
-        });
+        Route::get('/sites/{site}/pages/create', SitePageCreateController::class)
+            ->name('site-pages.create');
+        Route::post('/sites/{site}/pages', SitePageStoreController::class)
+            ->name('site-pages.store');
+        Route::get('/sites/{site}/pages/{sitePage}/edit', SitePageEditController::class)
+            ->scopeBindings()
+            ->name('site-pages.edit');
+        Route::patch('/sites/{site}/pages/{sitePage}', SitePageUpdateController::class)
+            ->scopeBindings()
+            ->name('site-pages.update');
+        Route::post('/sites/{site}/pages/{sitePage}/publish', SitePagePublishController::class)
+            ->scopeBindings()
+            ->name('site-pages.publish');
+        Route::post('/sites/{site}/pages/{sitePage}/unpublish', SitePageUnpublishController::class)
+            ->scopeBindings()
+            ->name('site-pages.unpublish');
+        Route::delete('/sites/{site}/pages/{sitePage}', SitePageDestroyController::class)
+            ->scopeBindings()
+            ->name('site-pages.destroy');
+        Route::post('/sites/{site}/pages/{sitePage}/replicate', SitePageReplicateController::class)
+            ->scopeBindings()
+            ->name('site-pages.replicate');
+        Route::post('/sites/{site}/pages/{sitePage}/restore', SitePageRestoreController::class)
+            ->scopeBindings()
+            ->name('site-pages.restore');
 
         Route::prefix($sitePageTable)->name($sitePageTable . '.')->group(function ()
         {
             Route::get('/search', SitePageSearchController::class)
                 ->name('search');
-        });
-
-        Route::prefix('collections')->name('collections.')->group(function ()
-        {
-            Route::get('/', CollectionSummaryController::class)
-                ->name('summary');
-            Route::get('/{collection}', EntityIndexController::class)
-                ->name('index');
-            Route::get('/{collection}/create', EntityCreateController::class)
-                ->name('create');
-            Route::post('/{collection}', EntityStoreController::class)
-                ->name('store');
-            Route::get('/{collection}/{id}/edit', EntityEditController::class)
-                ->name('edit');
-            Route::patch('/{collection}/{id}', EntityUpdateController::class)
-                ->name('update');
-            Route::delete('/{collection}/{id}', EntityDestroyController::class)
-                ->name('destroy');
-            Route::delete('/{collection}', EntityDestroyManyController::class)
-                ->name('destroy-many');
-            Route::post('/{collection}/{id}/replicate', EntityReplicateController::class)
-                ->name('replicate');
-            Route::post('/{collection}/replicate-many', EntityReplicateManyController::class)
-                ->name('replicate-many');
-            Route::post('/{collection}/{id}/unpublish', EntityUnpublishController::class)
-                ->name('unpublish');
         });
 
         Route::prefix('live-editor')->name('live-editor.')->group(function ()

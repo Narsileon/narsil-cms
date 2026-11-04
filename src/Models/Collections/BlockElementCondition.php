@@ -7,11 +7,11 @@ namespace Narsil\Cms\Models\Collections;
 #region USE
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Narsil\Cms\Models\AbstractCondition;
+use Narsil\Base\Models\Forms\AbstractFormCondition;
 
 #endregion
 
-class BlockElementCondition extends AbstractCondition
+class BlockElementCondition extends AbstractFormCondition
 {
     #region CONSTRUCTOR
 

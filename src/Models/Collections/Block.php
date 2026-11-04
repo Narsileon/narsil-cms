@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Narsil\Base\Models\Forms\AbstractInputGroup;
 use Narsil\Cms\Database\Factories\BlockFactory;
 use Narsil\Cms\Policies\BlockPolicy;
 
@@ -19,7 +21,7 @@ use Narsil\Cms\Policies\BlockPolicy;
 
 #[UseFactory(BlockFactory::class)]
 #[UsePolicy(BlockPolicy::class)]
-class Block extends BaseElement
+class Block extends AbstractInputGroup
 {
     use HasFactory;
 
@@ -31,24 +33,6 @@ class Block extends BaseElement
     public function __construct(array $attributes = [])
     {
         $this->table = self::TABLE;
-
-        $this->translatable = [
-            self::DESCRIPTION,
-            self::LABEL,
-        ];
-
-        $this->with = [
-            self::RELATION_ELEMENTS,
-        ];
-
-        $this->mergeAppends([
-            self::ATTRIBUTE_ICON,
-            self::ATTRIBUTE_IDENTIFIER,
-        ]);
-
-        $this->mergeGuarded([
-            self::ID,
-        ]);
 
         parent::__construct($attributes);
     }
@@ -92,13 +76,6 @@ class Block extends BaseElement
     final public const COUNT_BLOCKS = 'blocks_count';
 
     /**
-     * The name of the "elements" count.
-     *
-     * @var string
-     */
-    final public const COUNT_ELEMENTS = 'elements_count';
-
-    /**
      * The name of the "fields" count.
      *
      * @var string
@@ -110,18 +87,25 @@ class Block extends BaseElement
     #region • RELATIONS
 
     /**
+     * The name of the "block elements" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_BLOCK_ELEMENTS = 'block_elements';
+
+    /**
+     * The name of the "template tab elements" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_TEMPLATE_TAB_ELEMENTS = 'template_tab_elements';
+
+    /**
      * The name of the "blocks" relation.
      *
      * @var string
      */
     final public const RELATION_BLOCKS = 'blocks';
-
-    /**
-     * The name of the "elements" relation.
-     *
-     * @var string
-     */
-    final public const RELATION_ELEMENTS = 'elements';
 
     /**
      * The name of the "fields" relation.
@@ -137,6 +121,34 @@ class Block extends BaseElement
     #region PUBLIC METHODS
 
     #region • RELATIONSHIPS
+
+    /**
+     * @return MorphMany
+     */
+    final public function block_elements(): MorphMany
+    {
+        return $this->morphMany(
+            BlockElement::class,
+            BlockElement::RELATION_BASE,
+            BlockElement::BASE_TYPE,
+            BlockElement::BASE_ID,
+            self::ID
+        );
+    }
+
+    /**
+     * @return MorphMany
+     */
+    final public function template_tab_elements(): MorphMany
+    {
+        return $this->morphMany(
+            TemplateTabElement::class,
+            TemplateTabElement::RELATION_BASE,
+            TemplateTabElement::BASE_TYPE,
+            TemplateTabElement::BASE_ID,
+            self::ID
+        );
+    }
 
     /**
      * @return MorphToMany

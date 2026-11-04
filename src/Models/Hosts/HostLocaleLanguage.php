@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Str;
 use Locale;
+use Narsil\Base\Enums\LocaleEnum;
 use Narsil\Base\Traits\AuditLoggable;
 use Narsil\Base\Traits\HasUuidPrimaryKey;
 use Narsil\Base\Traits\Orderable;
@@ -116,7 +118,7 @@ class HostLocaleLanguage extends Model
 
         if ($language === null)
         {
-            $language = 'en';
+            $language = LocaleEnum::ENGLISH->value;
         }
 
         return $language;
@@ -166,7 +168,7 @@ class HostLocaleLanguage extends Model
         return Attribute::make(
             get: function ()
             {
-                return Locale::getDisplayLanguage($this->{self::LANGUAGE}, App::getLocale());
+                return Str::ucfirst(Locale::getDisplayLanguage($this->{self::LANGUAGE}, App::getLocale()));
             },
         );
     }

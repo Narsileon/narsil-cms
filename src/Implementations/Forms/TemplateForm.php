@@ -105,7 +105,7 @@ class TemplateForm extends Form implements Contract
                 label: trans('narsil::ui.definition'),
                 elements: [
                     new FieldData(
-                        id: Template::TABLE_NAME,
+                        id: Template::HANDLE,
                         required: true,
                         input: new TextInputData(),
                     ),

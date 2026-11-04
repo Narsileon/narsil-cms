@@ -10,6 +10,7 @@ use Illuminate\Support\Arr;
 use Narsil\Base\Definitions\AbstractModelDefinition;
 use Narsil\Base\Enums\ModelHookEventEnum;
 use Narsil\Base\Http\Data\ModelHookContext;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Fields\ReplicateField;
 use Narsil\Cms\Contracts\Actions\Fields\SyncFieldBlocks;
 use Narsil\Cms\Contracts\Actions\Fields\SyncFieldOptions;
@@ -136,7 +137,7 @@ final class FieldDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return 'fields';
+        return DatabaseService::getUnqualifiedTableName(Field::TABLE);
     }
 
     /**

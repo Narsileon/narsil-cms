@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Narsil\Cms\Implementations\Forms\LiveEditor;
+
+#region USE
+
+use Narsil\Base\Implementations\Form;
+use Narsil\Cms\Contracts\Forms\LiveEditor\PageNodeInspectorForm as Contract;
+use Narsil\Cms\Http\Data\Forms\FormStepData;
+
+#endregion
+
+class PageNodeInspectorForm extends Form implements Contract
+{
+    #region CONSTRUCTOR
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param array $elements
+     */
+    public function __construct(array $elements)
+    {
+        $this->elements = $elements;
+
+        parent::__construct();
+    }
+
+    #endregion
+
+    #region CONSTANTS
+
+    /**
+     * @var string
+     */
+    final public const STEP = 'inspector';
+
+    #endregion
+
+    #region PROPERTIES
+
+    /**
+     * @var array
+     */
+    protected array $elements;
+
+    #endregion
+
+    #region PROTECTED METHODS
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function getSteps(): array
+    {
+        return [
+            new FormStepData(
+                id: self::STEP,
+                elements: $this->elements,
+            ),
+        ];
+    }
+
+    #endregion
+}

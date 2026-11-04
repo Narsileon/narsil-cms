@@ -7,9 +7,9 @@ namespace Narsil\Cms\Implementations\Actions\Elements;
 #region USE
 
 use Narsil\Base\Implementations\Action;
+use Narsil\Base\Models\Forms\AbstractFormCondition;
+use Narsil\Base\Models\Forms\AbstractFormElement;
 use Narsil\Cms\Contracts\Actions\Elements\SyncElementConditions as Contract;
-use Narsil\Cms\Models\AbstractCondition;
-use Narsil\Cms\Models\Collections\Element;
 
 #endregion
 
@@ -20,14 +20,14 @@ class SyncElementConditions extends Action implements Contract
     /**
      * {@inheritDoc}
      */
-    public function run(Element $element, array $conditions): Element
+    public function run(AbstractFormElement $element, array $conditions): AbstractFormElement
     {
         $element->conditions()->delete();
 
         $conditions = collect($conditions)
             ->map(function ($condition, $index)
             {
-                $condition[AbstractCondition::POSITION] = $index;
+                $condition[AbstractFormCondition::POSITION] = $index;
 
                 return $condition;
             })

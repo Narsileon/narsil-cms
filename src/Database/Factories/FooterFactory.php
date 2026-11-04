@@ -7,6 +7,7 @@ namespace Narsil\Cms\Database\Factories;
 #region USE
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Narsil\Base\Enums\LocaleEnum;
 use Narsil\Cms\Models\Globals\Footer;
 use Narsil\Cms\Models\Globals\FooterSocialMedium;
 
@@ -77,9 +78,9 @@ class FooterFactory extends Factory
             Footer::POSTAL_CODE => $this->faker->postcode(),
             Footer::STREET => $this->faker->buildingNumber() . ' ' . $this->faker->streetName(),
             Footer::COPYRIGHT => [
-                'en' => 'All rights reserved.',
-                'de' => 'Alle Rechte vorbehalten.',
-                'fr' => 'Tous droits réservés.',
+                LocaleEnum::ENGLISH->value => 'All rights reserved.',
+                LocaleEnum::GERMAN->value => 'Alle Rechte vorbehalten.',
+                LocaleEnum::FRENCH->value => 'Tous droits réservés.',
             ],
         ];
     }

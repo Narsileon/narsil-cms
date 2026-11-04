@@ -23,19 +23,9 @@
 			</span>
 		</a>
 		@if (data_get($page, 'create_url'))
-			<x-narsil::ui.button.button-root
-				:as-child="true"
-				:href="data_get($page, 'create_url')"
-				aria-label="{{ trans('narsil-cms::live-editor.pages.create') }}"
-				class="shrink-0 opacity-0 group-hover:opacity-100"
-				size="icon-sm"
-				variant="ghost"
-			>
-				<x-narsil::ui.icon.icon-root
-					class="size-4"
-					name="fa-regular-plus"
-				/>
-			</x-narsil::ui.button.button-root>
+			<x-narsil-cms::blocks.live-editor.page-create-menu
+				:choices="data_get($page, 'create_types', [])"
+			/>
 		@endif
 	</div>
 	@if (data_get($page, 'children'))

@@ -7,12 +7,15 @@ namespace Narsil\Cms\Http\Controllers\Sites\Pages;
 #region USE
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Narsil\Base\Enums\AbilityEnum;
+use Illuminate\Support\Facades\DB;
 use Narsil\Base\Enums\ModelEventEnum;
 use Narsil\Base\Http\Controllers\RedirectController;
 use Narsil\Base\Services\ModelService;
+use Narsil\Cms\Contracts\Requests\SitePageDestroyRequest;
+use Narsil\Cms\Jobs\SitemapJob;
+use Narsil\Cms\Models\Sites\Site;
 use Narsil\Cms\Models\Sites\SitePage;
+use Narsil\Cms\Services\Sites\PageUrlService;
 
 #endregion
 
@@ -21,21 +24,32 @@ class SitePageDestroyController extends RedirectController
     #region PUBLIC METHODS
 
     /**
-     * @param Request $request
-     * @param string $site
+     * @param SitePageDestroyRequest $request
+     * @param Site $site
      * @param SitePage $sitePage
      *
      * @return RedirectResponse
      */
-    public function __invoke(Request $request, string $site, SitePage $sitePage): RedirectResponse
+    public function __invoke(SitePageDestroyRequest $request, Site $site, SitePage $sitePage): RedirectResponse
     {
-        $this->authorize(AbilityEnum::DELETE, $sitePage);
+        DB::transaction(function () use ($site, $sitePage)
+        {
+            Site::query()
+                ->lockForUpdate()
+                ->findOrFail($sitePage->{SitePage::SITE_ID});
 
-        $this->updateNeighbors($sitePage);
+            $this->updateNeighbors($sitePage);
+            $this->deleteRecursively($sitePage);
 
-        $this->deleteRecursively($sitePage);
+            app(PageUrlService::class)->rebuild($sitePage->{SitePage::SITE_ID});
 
-        return redirect(route('sites.edit', $site))
+            DB::afterCommit(function () use ($site)
+            {
+                SitemapJob::dispatch($site);
+            });
+        });
+
+        return redirect(route('sites.edit', $site->getKey()))
             ->with('success', ModelService::getSuccessMessage(SitePage::TABLE, ModelEventEnum::DELETED));
     }
 
@@ -56,10 +70,8 @@ class SitePageDestroyController extends RedirectController
 
         foreach ($sitePage->{SitePage::RELATION_CHILDREN} as $child)
         {
-            $this->deleteRecursively($child, false);
+            $this->deleteRecursively($child);
         }
-
-        $sitePage->children()->delete();
 
         $sitePage->delete();
     }
@@ -77,13 +89,19 @@ class SitePageDestroyController extends RedirectController
         ]);
 
         SitePage::query()
-            ->where(SitePage::LEFT_ID, $sitePage->{SitePage::ID})
+            ->where([
+                SitePage::SITE_ID => $sitePage->{SitePage::SITE_ID},
+                SitePage::LEFT_ID => $sitePage->{SitePage::ID},
+            ])
             ->update([
                 SitePage::LEFT_ID => $sitePage->{SitePage::RELATION_LEFT}?->{SitePage::ID},
             ]);
 
         SitePage::query()
-            ->where(SitePage::RIGHT_ID, $sitePage->{SitePage::ID})
+            ->where([
+                SitePage::SITE_ID => $sitePage->{SitePage::SITE_ID},
+                SitePage::RIGHT_ID => $sitePage->{SitePage::ID},
+            ])
             ->update([
                 SitePage::RIGHT_ID => $sitePage->{SitePage::RELATION_RIGHT}?->{SitePage::ID},
             ]);

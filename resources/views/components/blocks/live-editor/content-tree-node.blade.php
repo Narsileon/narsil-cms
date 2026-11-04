@@ -59,7 +59,7 @@
 			@endif
 		</div>
 		<ul
-			@class(['grid gap-1', 'hidden' => empty(data_get($node, 'children'))])
+			@class(['grid gap-1', 'hidden' => ! filled(data_get($node, 'children'))])
 			data-builder-id="{{ data_get($node, 'id') }}"
 		>
 			@foreach (data_get($node, 'children', []) as $child)
@@ -69,7 +69,7 @@
 				/>
 			@endforeach
 		</ul>
-		@if (empty(data_get($node, 'children')))
+		@if (! filled(data_get($node, 'children')))
 			<p
 				class="text-muted-foreground px-1 pb-1 text-xs italic"
 			>

@@ -16,48 +16,19 @@ use Narsil\Cms\Contracts\Menus\CmsSidebar as Contract;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\Field;
 use Narsil\Cms\Models\Collections\Template;
-use Narsil\Cms\Models\Entities\Entity;
 use Narsil\Cms\Models\Globals\Footer;
 use Narsil\Cms\Models\Globals\Header;
 use Narsil\Cms\Models\Hosts\Host;
 use Narsil\Cms\Models\Hosts\HostLocale;
 use Narsil\Cms\Models\Redirect;
 use Narsil\Cms\Models\Sites\Site;
+use Narsil\Cms\Models\Sites\SitePage;
 
 #endregion
 
 final class CmsSidebar extends Menu implements Contract
 {
     #region PROTECTED METHODS
-
-    /**
-     * @return void
-     */
-    protected function addCollectionsGroup(): void
-    {
-        $group = trans('narsil-cms::ui.collections');
-
-        $templates = Template::query()
-            ->orderBy(Template::PLURAL)
-            ->get();
-
-        foreach ($templates as $template)
-        {
-            $this->add(
-                new MenuItem($template->{Template::TABLE_NAME})
-                    ->group($group)
-                    ->icon('fa-solid-layer-group')
-                    ->label($template->{Template::PLURAL})
-                    ->route('collections.index')
-                    ->parameters([
-                        'collection' => $template->{Template::TABLE_NAME},
-                    ])
-                    ->permissions([
-                        PermissionService::getName(Entity::TABLE, AbilityEnum::VIEW_ANY),
-                    ])
-            );
-        }
-    }
 
     /**
      * @return void
@@ -122,6 +93,27 @@ final class CmsSidebar extends Menu implements Contract
     /**
      * @return void
      */
+    protected function addPagesGroup(): void
+    {
+        $templates = Template::query()->withoutEagerLoads()->orderBy(Template::ID)->get();
+
+        foreach ($templates as $template)
+        {
+            $this->add(
+                new MenuItem('pages.' . $template->{Template::HANDLE})
+                    ->group(ModelService::getTableLabel(SitePage::TABLE))
+                    ->icon('fa-solid-file')
+                    ->label($template->{Template::SINGULAR}, false)
+                    ->route('pages.index')
+                    ->parameters(['template' => $template->{Template::HANDLE}])
+                    ->permissions([PermissionService::getName(SitePage::TABLE, AbilityEnum::VIEW_ANY)])
+            );
+        }
+    }
+
+    /**
+     * @return void
+     */
     protected function addSiteGroup(): void
     {
         $group = ModelService::getTableLabel(Site::VIRTUAL_TABLE);
@@ -140,7 +132,7 @@ final class CmsSidebar extends Menu implements Contract
                     ->route('sites.edit')
                     ->parameters([
                         'country' => HostLocale::COUNTRY_DEFAULT,
-                        'site' => $site->{Site::HOSTNAME},
+                        'site' => $site->getKey(),
                     ])
                     ->permissions([
                         PermissionService::getName(Site::TABLE, AbilityEnum::VIEW_ANY),
@@ -203,8 +195,8 @@ final class CmsSidebar extends Menu implements Contract
             );
 
         $this->addSiteGroup();
+        $this->addPagesGroup();
         $this->addGlobalsGroup();
-        $this->addCollectionsGroup();
         $this->addStructuresGroup();
         $this->addManagementGroup();
 

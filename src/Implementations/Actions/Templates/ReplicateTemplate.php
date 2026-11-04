@@ -27,7 +27,7 @@ class ReplicateTemplate extends Action implements Contract
 
         $replicated
             ->fill([
-                Template::TABLE_NAME => DatabaseService::generateUniqueValue($replicated, Template::TABLE_NAME, $template->{Template::TABLE_NAME}),
+                Template::HANDLE => DatabaseService::generateUniqueValue($replicated, Template::HANDLE, $template->{Template::HANDLE}),
             ])
             ->save();
 

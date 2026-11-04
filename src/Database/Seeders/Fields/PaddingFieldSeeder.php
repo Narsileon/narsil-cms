@@ -71,7 +71,7 @@ final class PaddingFieldSeeder extends Seeder
                 Field::LABEL => 'Padding',
                 Field::TYPE => SelectInputData::TYPE,
                 Field::SETTINGS => [
-                    SelectInputData::DEFAULT_VALUE => 'none',
+                    SelectInputData::DEFAULT_VALUE => 'sm',
                 ],
             ]);
     }

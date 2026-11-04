@@ -10,6 +10,7 @@ use Illuminate\Support\Arr;
 use Narsil\Base\Definitions\AbstractModelDefinition;
 use Narsil\Base\Enums\ModelHookEventEnum;
 use Narsil\Base\Http\Data\ModelHookContext;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Blocks\ReplicateBlock;
 use Narsil\Cms\Contracts\Actions\Blocks\SyncBlockElements;
 use Narsil\Cms\Contracts\Forms\BlockForm;
@@ -132,7 +133,7 @@ final class BlockDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return 'blocks';
+        return DatabaseService::getUnqualifiedTableName(Block::TABLE);
     }
 
     /**

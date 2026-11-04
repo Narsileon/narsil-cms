@@ -6,13 +6,15 @@ namespace Narsil\Cms\Http\Controllers\Sites\Pages;
 
 #region USE
 
-use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Narsil\Base\Enums\AbilityEnum;
 use Narsil\Base\Enums\RequestMethodEnum;
 use Narsil\Base\Http\Controllers\RenderController;
 use Narsil\Base\Services\ModelService;
 use Narsil\Cms\Contracts\Forms\SitePageForm;
+use Narsil\Cms\Contracts\Requests\SitePageCreateRequest;
+use Narsil\Cms\Models\Collections\Template;
+use Narsil\Cms\Models\Pages\Page;
+use Narsil\Cms\Models\Sites\Site;
 use Narsil\Cms\Models\Sites\SitePage;
 
 #endregion
@@ -22,21 +24,23 @@ class SitePageCreateController extends RenderController
     #region PUBLIC METHODS
 
     /**
-     * @param Request $request
-     * @param string $site
+     * @param SitePageCreateRequest $request
+     * @param Site $site
      *
      * @return View
      */
-    public function __invoke(Request $request, string $site): View
+    public function __invoke(SitePageCreateRequest $request, Site $site): View
     {
-        $this->authorize(AbilityEnum::CREATE, SitePage::class);
+        $template = Template::query()
+            ->findOrFail($request->integer(Page::TEMPLATE_ID));
 
-        $data = $request->query();
-        $form = $this->getForm($site);
+        $data = [...$request->query(), SitePage::SITE_ID => $site->getKey()];
+        $form = $this->getForm($site, $template);
 
-        return $this->renderBlade('narsil::pages.resources.form', [
+        return $this->renderBlade('narsil-cms::pages.page-form', [
             'data' => $data,
             'form' => $form,
+            'revisions' => [],
         ]);
     }
 
@@ -53,16 +57,20 @@ class SitePageCreateController extends RenderController
     }
 
     /**
-     * @param string $site
+     * @param Site $site
+     * @param Template $template
      *
      * @return SitePageForm
      */
-    protected function getForm(string $site): SitePageForm
+    protected function getForm(Site $site, Template $template): SitePageForm
     {
-        $form = app(SitePageForm::class)
-            ->action(route('sites.pages.store', [
-                'site' => $site,
+        $form = app(SitePageForm::class, ['template' => $template])
+            ->action(route('site-pages.store', [
+                'site' => $site->getKey(),
+                ...request()->query(),
+                Page::TEMPLATE_ID => $template->getKey(),
             ]))
+            ->enctype('multipart/form-data')
             ->method(RequestMethodEnum::POST->value)
             ->submitLabel(trans('narsil::ui.save'));
 

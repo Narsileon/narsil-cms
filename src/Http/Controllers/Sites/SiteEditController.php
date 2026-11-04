@@ -6,18 +6,17 @@ namespace Narsil\Cms\Http\Controllers\Sites;
 
 #region USE
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
 use Locale;
 use Narsil\Base\Casts\DiffForHumansCast;
-use Narsil\Base\Enums\AbilityEnum;
 use Narsil\Base\Enums\RequestMethodEnum;
 use Narsil\Base\Http\Controllers\RenderController;
 use Narsil\Base\Http\Data\OptionData;
 use Narsil\Base\Services\ModelService;
 use Narsil\Cms\Contracts\Forms\SiteForm;
+use Narsil\Cms\Contracts\Requests\SiteEditRequest;
 use Narsil\Cms\Http\Resources\Sites\SiteResource;
 use Narsil\Cms\Models\Hosts\HostLocale;
 use Narsil\Cms\Models\Hosts\HostLocaleLanguage;
@@ -31,34 +30,24 @@ class SiteEditController extends RenderController
     #region PUBLIC METHODS
 
     /**
-     * @param Request $request
-     * @param string $site
+     * @param SiteEditRequest $request
+     * @param Site $site
      *
      * @return View
      */
-    public function __invoke(Request $request, string $site): View
+    public function __invoke(SiteEditRequest $request, Site $site): View
     {
-        $site = Site::query()
-            ->with([
-                Site::RELATION_OTHER_LOCALES,
-                Site::RELATION_PAGES => function ($query)
-                {
-                    $query
-                        ->whereIn(SitePage::COUNTRY, [
-                            Session::get(SitePage::COUNTRY),
-                            'default',
-                        ]);
-                },
-            ])
-            ->where(Site::HOSTNAME, $site)
-            ->first();
-
-        if (!$site)
-        {
-            abort(404);
-        }
-
-        $this->authorize(AbilityEnum::UPDATE, $site);
+        $site->load([
+            Site::RELATION_OTHER_LOCALES,
+            Site::RELATION_SITE_PAGES => function ($query)
+            {
+                $query
+                    ->whereIn(SitePage::COUNTRY, [
+                        Session::get(SitePage::COUNTRY),
+                        'default',
+                    ]);
+            },
+        ]);
 
         $data = $this->getData($site);
         $form = $this->getForm($site);
@@ -137,8 +126,8 @@ class SiteEditController extends RenderController
      */
     protected function getForm(Site $site): SiteForm
     {
-        $form = app(SiteForm::class)
-            ->action(route('sites.update', $site->{Site::HOSTNAME}))
+        $form = app(SiteForm::class, ['model' => $site])
+            ->action(route('sites.update', $site->getKey()))
             ->id($site->{Site::ID})
             ->languages(HostLocaleLanguage::getUniqueLanguages())
             ->method(RequestMethodEnum::PATCH->value)

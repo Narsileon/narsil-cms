@@ -8,6 +8,7 @@ namespace Narsil\Cms\Definitions;
 
 use Narsil\Base\Definitions\AbstractModelDefinition;
 use Narsil\Base\Enums\ModelOperationEnum;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Headers\ReplicateHeader;
 use Narsil\Cms\Contracts\Forms\HeaderForm;
 use Narsil\Cms\Contracts\Requests\HeaderFormRequest;
@@ -102,7 +103,7 @@ final class HeaderDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return 'headers';
+        return DatabaseService::getUnqualifiedTableName(Header::TABLE);
     }
 
     /**

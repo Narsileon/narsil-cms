@@ -9,6 +9,7 @@ namespace Narsil\Cms\Definitions;
 use Narsil\Base\Definitions\AbstractModelDefinition;
 use Narsil\Base\Enums\ModelHookEventEnum;
 use Narsil\Base\Enums\ModelOperationEnum;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Footers\ReplicateFooter;
 use Narsil\Cms\Contracts\Forms\FooterForm;
 use Narsil\Cms\Contracts\Requests\FooterFormRequest;
@@ -136,7 +137,7 @@ final class FooterDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return 'footers';
+        return DatabaseService::getUnqualifiedTableName(Footer::TABLE);
     }
 
     /**

@@ -8,6 +8,7 @@ namespace Narsil\Cms\Definitions;
 
 use Narsil\Base\Definitions\AbstractModelDefinition;
 use Narsil\Base\Enums\ModelHookEventEnum;
+use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Hosts\ReplicateHost;
 use Narsil\Cms\Contracts\Forms\HostForm;
 use Narsil\Cms\Contracts\Requests\HostFormRequest;
@@ -125,7 +126,7 @@ final class HostDefinition extends AbstractModelDefinition
      */
     public function route(): string
     {
-        return 'hosts';
+        return DatabaseService::getUnqualifiedTableName(Host::TABLE);
     }
 
     /**

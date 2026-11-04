@@ -8,24 +8,18 @@ namespace Narsil\Cms\Models\Collections;
 
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
-use Narsil\Base\Traits\HasTranslations;
-use Narsil\Base\Traits\HasUuidPrimaryKey;
-use Narsil\Base\Traits\Orderable;
+use Narsil\Base\Models\Forms\AbstractFormSection;
 use Narsil\Cms\Database\Factories\TemplateTabFactory;
 
 #endregion
 
 #[UseFactory(TemplateTabFactory::class)]
-class TemplateTab extends Model
+class TemplateTab extends AbstractFormSection
 {
     use HasFactory;
-    use HasTranslations;
-    use HasUuidPrimaryKey;
-    use Orderable;
 
     #region CONSTRUCTOR
 
@@ -42,10 +36,6 @@ class TemplateTab extends Model
 
         $this->translatable = [
             self::LABEL,
-        ];
-
-        $this->with = [
-            self::RELATION_ELEMENTS,
         ];
 
         parent::__construct($attributes);
@@ -65,20 +55,6 @@ class TemplateTab extends Model
     #region • COLUMNS
 
     /**
-     * The name of the "handle" column.
-     *
-     * @var string
-     */
-    final public const HANDLE = 'handle';
-
-    /**
-     * The name of the "label" column.
-     *
-     * @var string
-     */
-    final public const LABEL = 'label';
-
-    /**
      * The name of the "template id" column.
      *
      * @var string
@@ -95,13 +71,6 @@ class TemplateTab extends Model
      * @var string
      */
     final public const RELATION_BlOCKS = 'blocks';
-
-    /**
-     * The name of the "elements" relation.
-     *
-     * @var string
-     */
-    final public const RELATION_ELEMENTS = 'elements';
 
     /**
      * The name of the "fields" relation.

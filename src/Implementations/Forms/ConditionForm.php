@@ -14,9 +14,9 @@ use Narsil\Base\Http\Data\Forms\Inputs\SelectInputData;
 use Narsil\Base\Http\Data\Forms\Inputs\TableInputData;
 use Narsil\Base\Http\Data\Forms\Inputs\TextInputData;
 use Narsil\Base\Implementations\Form;
+use Narsil\Base\Models\Forms\AbstractFormCondition;
+use Narsil\Base\Models\Forms\AbstractFormElement;
 use Narsil\Cms\Contracts\Forms\BlockForm as Contract;
-use Narsil\Cms\Models\AbstractCondition;
-use Narsil\Cms\Models\Collections\Element;
 
 #endregion
 
@@ -47,16 +47,16 @@ class ConditionForm extends Form implements Contract
                 label: trans('narsil-cms::validation.attributes.conditions'),
                 elements: [
                     new FieldData(
-                        id: Element::RELATION_CONDITIONS,
+                        id: AbstractFormElement::RELATION_CONDITIONS,
                         input: new TableInputData(
                             columns: [
                                 new FieldData(
-                                    id: AbstractCondition::HANDLE,
+                                    id: AbstractFormCondition::HANDLE,
                                     required: true,
                                     input: new TextInputData(),
                                 ),
                                 new FieldData(
-                                    id: AbstractCondition::OPERATOR,
+                                    id: AbstractFormCondition::OPERATOR,
                                     required: true,
                                     input: new SelectInputData(
                                         options: [
@@ -70,7 +70,7 @@ class ConditionForm extends Form implements Contract
                                     ),
                                 ),
                                 new FieldData(
-                                    id: AbstractCondition::VALUE,
+                                    id: AbstractFormCondition::VALUE,
                                     required: true,
                                     input: new TextInputData(),
                                 ),

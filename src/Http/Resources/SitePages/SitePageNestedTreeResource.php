@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Narsil\Cms\Http\Resources\NestedTreeResource;
 use Narsil\Cms\Models\Sites\SitePage;
+use Narsil\Cms\Services\Sites\PageTypeService;
 
 #endregion
 
@@ -19,27 +20,15 @@ class SitePageNestedTreeResource extends NestedTreeResource
 
     /**
      * @param mixed $resource
-     * @param string $site
      *
      * @return void
      */
-    public function __construct(mixed $resource, string $site)
+    public function __construct(mixed $resource)
     {
-        $this->site = $site;
+        $resource->previewRevision = true;
 
         parent::__construct($resource);
     }
-
-    #endregion
-
-    #region PROPERTIES
-
-    /**
-     * The site associated to the request.
-     *
-     * @var string
-     */
-    protected readonly string $site;
 
     #endregion
 
@@ -50,16 +39,27 @@ class SitePageNestedTreeResource extends NestedTreeResource
      */
     public function toArray(Request $request): array
     {
+        $createUrl = $this->getCreateUrl();
+        $createTypes = app(PageTypeService::class)->choices($createUrl);
+
         return [
             ...parent::toArray($request),
 
             self::BADGE => $this->getBadge(),
-            self::CREATE_URL => $this->getCreateUrl(),
+            self::CREATE_URL => $createUrl,
+            'create_types' => $createTypes,
             self::DESTROY_URL => $this->getDestroyUrl(),
             self::EDIT_URL => $this->getEditUrl(),
             self::ID => $this->{SitePage::ID},
             self::LABEL => $this->getLabel(),
             self::LIVE_EDITOR_URL => $this->getLiveEditorUrl($request),
+            self::MENU => [
+                [
+                    'children' => $createTypes,
+                    'icon' => 'fa-regular-plus',
+                    'label' => trans('narsil::ui.add_child'),
+                ],
+            ],
         ];
     }
 
@@ -82,7 +82,7 @@ class SitePageNestedTreeResource extends NestedTreeResource
     {
         return $children->map(function ($child) use ($request)
         {
-            $resource = new static($child, $this->site);
+            $resource = new static($child);
 
             return $resource->toArray($request);
         })->toArray();
@@ -93,12 +93,11 @@ class SitePageNestedTreeResource extends NestedTreeResource
      */
     protected function getCreateUrl(): string
     {
-        return route('sites.pages.create', array_merge([
-            'site' => $this->site,
-        ], [
+        return route('site-pages.create', [
+            'site' => $this->{SitePage::SITE_ID},
+            SitePage::COUNTRY => request()->query(SitePage::COUNTRY, 'default'),
             SitePage::PARENT_ID => $this->{SitePage::ID},
-            SitePage::SITE_ID => $this->{SitePage::SITE_ID},
-        ]));
+        ]);
     }
 
     /**
@@ -106,8 +105,8 @@ class SitePageNestedTreeResource extends NestedTreeResource
      */
     protected function getDestroyUrl(): string
     {
-        return route('sites.pages.destroy', [
-            'site' => $this->site,
+        return route('site-pages.destroy', [
+            'site' => $this->{SitePage::SITE_ID},
             'sitePage' => $this->{SitePage::ID},
         ]);
     }
@@ -117,9 +116,10 @@ class SitePageNestedTreeResource extends NestedTreeResource
      */
     protected function getEditUrl(): string
     {
-        return route('sites.pages.edit', [
-            'site' => $this->site,
+        return route('site-pages.edit', [
+            'site' => $this->{SitePage::SITE_ID},
             'sitePage' => $this->{SitePage::ID},
+            SitePage::COUNTRY => request()->query(SitePage::COUNTRY, 'default'),
         ]);
     }
 
@@ -128,7 +128,7 @@ class SitePageNestedTreeResource extends NestedTreeResource
      */
     protected function getLabel(): array|string
     {
-        return $this->getTranslations(SitePage::TITLE);
+        return $this->resource->revision($this->resource->previewRevision)?->getTranslations(SitePage::TITLE) ?? [];
     }
 
     /**

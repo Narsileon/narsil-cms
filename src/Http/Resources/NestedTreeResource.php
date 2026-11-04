@@ -66,6 +66,13 @@ class NestedTreeResource extends JsonResource
      */
     final public const LIVE_EDITOR_URL = 'live_editor_url';
 
+    /**
+     * The name of the "menu" property.
+     *
+     * @var string
+     */
+    final public const MENU = 'menu';
+
     #endregion
 
     #region PROPERTIES

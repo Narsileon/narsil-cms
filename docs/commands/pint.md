@@ -1,10 +1,6 @@
 # Pint
 
-Check and format Narsil CMS PHP files from the `narsil-app` DDEV container using the shared Pint configuration.
-
 ## Check
-
-Check PHP formatting:
 
 ```sh
 ddev exec -d /var/www/html ./vendor/bin/pint --test \
@@ -13,8 +9,6 @@ ddev exec -d /var/www/html ./vendor/bin/pint --test \
 ```
 
 ## Fix
-
-Format PHP files:
 
 ```sh
 ddev exec -d /var/www/html ./vendor/bin/pint \

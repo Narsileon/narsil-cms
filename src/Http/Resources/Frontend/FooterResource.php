@@ -13,6 +13,7 @@ use Locale;
 use Narsil\Cms\Models\Globals\Footer;
 use Narsil\Cms\Models\Globals\FooterLink;
 use Narsil\Cms\Models\Globals\FooterSocialMedium;
+use Narsil\Cms\Models\Pages\Page;
 use Narsil\Cms\Models\Sites\SitePage;
 use Narsil\Cms\Models\Sites\SiteUrl;
 
@@ -58,7 +59,7 @@ class FooterResource extends JsonResource
         return $this->resource->{Footer::RELATION_LINKS}->map(function (FooterLink $link): array
         {
             return [
-                FooterLink::LABEL => $link->{FooterLink::LABEL} ?: $link->{FooterLink::RELATION_SITE_PAGE}?->{SitePage::TITLE},
+                FooterLink::LABEL => $link->{FooterLink::LABEL} ?: $link->{FooterLink::RELATION_SITE_PAGE}?->revision($link->{FooterLink::RELATION_SITE_PAGE}->previewRevision)?->{Page::TITLE},
                 SiteUrl::URL => $link->{FooterLink::RELATION_SITE_PAGE}?->{SitePage::RELATION_URLS}->first()?->{SiteUrl::URL},
             ];
         })->all();

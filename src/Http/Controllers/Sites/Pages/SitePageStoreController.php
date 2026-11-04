@@ -8,121 +8,56 @@ namespace Narsil\Cms\Http\Controllers\Sites\Pages;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Session;
-use Narsil\Base\Enums\AbilityEnum;
+use Illuminate\Support\Facades\DB;
 use Narsil\Base\Enums\ModelEventEnum;
 use Narsil\Base\Http\Controllers\RedirectController;
 use Narsil\Base\Services\ModelService;
-use Narsil\Cms\Contracts\Actions\Sites\SyncSitePageEntities;
+use Narsil\Cms\Contracts\Actions\Pages\CreatePage;
+use Narsil\Cms\Contracts\Actions\Sites\CreateSitePage;
 use Narsil\Cms\Contracts\Requests\SitePageFormRequest;
+use Narsil\Cms\Models\Collections\Template;
+use Narsil\Cms\Models\Pages\Page;
+use Narsil\Cms\Models\Sites\Site;
 use Narsil\Cms\Models\Sites\SitePage;
 
 #endregion
 
 class SitePageStoreController extends RedirectController
 {
-    #region CONSTRUCTOR
-
-    /**
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->country = Session::get(SitePage::COUNTRY, 'default');
-    }
-
-    #endregion
-
-    #region PROPERTIES
-
-    /**
-     * The country associated to the request.
-     *
-     * @var string
-     */
-    protected readonly string $country;
-
-    #endregion
-
     #region PUBLIC METHODS
 
     /**
      * @param SitePageFormRequest $request
-     * @param string $site
+     * @param Site $site
      *
      * @return RedirectResponse
      */
-    public function __invoke(SitePageFormRequest $request, string $site): RedirectResponse
+    public function __invoke(SitePageFormRequest $request, Site $site): RedirectResponse
     {
-        $this->authorize(AbilityEnum::CREATE, SitePage::class);
-
         $attributes = $request->validated();
-
-        $attributes[SitePage::COUNTRY] = Session::get(SitePage::COUNTRY);
-
-        $lastChild = $this->findLastChild($attributes);
-
-        $sitePage = SitePage::create(array_merge($attributes, [
-            SitePage::LEFT_ID => $lastChild?->{SitePage::ID},
-        ]));
-
-        app(SyncSitePageEntities::class)
-            ->run($sitePage, Arr::get($attributes, SitePage::RELATION_ENTITIES, []));
-
-        if ($lastChild)
+        $template = Template::query()
+            ->findOrFail($attributes[Page::TEMPLATE_ID]);
+        $country = $request->query(SitePage::COUNTRY, 'default');
+        $sitePage = DB::transaction(function () use ($site, $attributes, $country, $template): SitePage
         {
-            $lastChildAttributes = [
-                SitePage::RIGHT_ID => $sitePage->{SitePage::ID},
-            ];
+            $sitePage = app(CreateSitePage::class)->run($site, [
+                SitePage::COUNTRY => $country,
+                SitePage::PARENT_ID => $attributes[SitePage::PARENT_ID] ?? null,
+            ]);
+            app(CreatePage::class)->run(
+                $sitePage,
+                $template,
+                Arr::only($attributes, [...Page::SETTINGS, Page::PUBLISHED_FROM, Page::PUBLISHED_TO, Page::CONTENT, 'image_crops']),
+            );
 
-            if ($this->country !== 'default' && $lastChild->{SitePage::COUNTRY} === 'default')
-            {
-                SitePage::syncOverride($lastChild, $lastChildAttributes);
-            }
-            else
-            {
-                $lastChild->update($lastChildAttributes);
-            }
-        }
+            return $sitePage;
+        });
 
-        return redirect(route('sites.edit', [
-            'country' => $this->country,
-            'site' => $site,
+        return redirect(route('site-pages.edit', [
+            'site' => $site->getKey(),
+            'sitePage' => $sitePage->getKey(),
+            SitePage::COUNTRY => $country,
         ]))->with('success', ModelService::getSuccessMessage(SitePage::TABLE, ModelEventEnum::CREATED));
-    }
-
-    #endregion
-
-    #region PROTECTED METHODS
-
-    /**
-     * @param array $attributes
-     *
-     * @return ?SitePage
-     */
-    protected function findLastChild(array $attributes): ?SitePage
-    {
-        $parentId = Arr::get($attributes, SitePage::PARENT_ID);
-        $siteId = Arr::get($attributes, SitePage::SITE_ID);
-
-        $candidates = SitePage::query()
-            ->where(SitePage::SITE_ID, $siteId)
-            ->where(SitePage::PARENT_ID, $parentId)
-            ->where(SitePage::RIGHT_ID, null)
-            ->whereIn(SitePage::COUNTRY, [
-                $this->country,
-                'default',
-            ])
-            ->get();
-
-        $sitePage = $candidates
-            ->sortBy(function ($candidate)
-            {
-                return $candidate->{SitePage::COUNTRY} === $this->country ? 0 : 1;
-            })
-            ->first();
-
-        return $sitePage;
     }
 
     #endregion

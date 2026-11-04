@@ -9,12 +9,13 @@ namespace Narsil\Cms\Models\Collections;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Narsil\Base\Models\Forms\AbstractFormElement;
 use Narsil\Cms\Observers\BlockElementObserver;
 
 #endregion
 
 #[ObservedBy(BlockElementObserver::class)]
-class BlockElement extends Element
+class BlockElement extends AbstractFormElement
 {
     #region CONSTRUCTOR
 

@@ -7,6 +7,7 @@ namespace Narsil\Cms\View\Components\Blocks\Input;
 #region USE
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
@@ -39,21 +40,28 @@ final class InputBuilder extends Component
         $this->input = $input;
         $this->languages = $this->resolveLanguages($languages);
         $this->name = $name ?? (string) $id;
-        preg_match_all('/__BUILDER_INDEX_(\d+)__/', (string) $id, $matches);
-
-        $parentDepth = $matches[1] === [] ? null : (int) end($matches[1]);
-        $depth = $parentDepth === null ? 0 : $parentDepth + 1;
-
-        $this->indexToken = "__BUILDER_INDEX_{$depth}__";
-        $this->uuidToken = "__BUILDER_UUID_{$depth}__";
-        $this->builderKey = (string) Str::uuid() . ($parentDepth === null ? '' : "-__BUILDER_UUID_{$parentDepth}__");
-        $this->items = $this->resolveItems($value);
+        $tokens = $this->getBuilderTokens((string) $id);
+        $this->indexToken = $tokens['index'];
+        $this->uuidToken = $tokens['uuid'];
+        $this->builderKey = $tokens['key'];
         $this->blocks = $this->resolveBlocks($input);
+        $this->items = $this->resolveItems($value);
+        $this->templateUrls = $this->getTemplateUrls();
     }
 
     #endregion
 
     #region PROPERTIES
+
+    /**
+     * @var array<string,mixed>
+     */
+    public readonly array $blocks;
+
+    /**
+     * @var string
+     */
+    public readonly string $builderKey;
 
     /**
      * @var mixed
@@ -66,9 +74,19 @@ final class InputBuilder extends Component
     public readonly mixed $id;
 
     /**
+     * @var string
+     */
+    public readonly string $indexToken;
+
+    /**
      * @var mixed
      */
     public readonly mixed $input;
+
+    /**
+     * @var array<int,mixed>
+     */
+    public readonly array $items;
 
     /**
      * @var array<int,array{label:mixed,value:string}>
@@ -81,29 +99,14 @@ final class InputBuilder extends Component
     public readonly string $name;
 
     /**
-     * @var string
+     * @var array<string,string>
      */
-    public readonly string $builderKey;
-
-    /**
-     * @var string
-     */
-    public readonly string $indexToken;
+    public readonly array $templateUrls;
 
     /**
      * @var string
      */
     public readonly string $uuidToken;
-
-    /**
-     * @var array<int,mixed>
-     */
-    public readonly array $items;
-
-    /**
-     * @var array<string,mixed>
-     */
-    public readonly array $blocks;
 
     #endregion
 
@@ -120,6 +123,50 @@ final class InputBuilder extends Component
     #endregion
 
     #region PRIVATE METHODS
+
+    /**
+     * @param string $id
+     *
+     * @return array<string,string>
+     */
+    private function getBuilderTokens(string $id): array
+    {
+        preg_match_all('/__BUILDER_INDEX_(\d+)__/', $id, $matches);
+
+        $depth = 0;
+        $builderKey = (string) Str::uuid();
+
+        if ($matches[1] !== [])
+        {
+            $parentDepth = (int) end($matches[1]);
+            $depth = $parentDepth + 1;
+            $builderKey .= "-__BUILDER_UUID_{$parentDepth}__";
+        }
+
+        return [
+            'index' => "__BUILDER_INDEX_{$depth}__",
+            'key' => $builderKey,
+            'uuid' => "__BUILDER_UUID_{$depth}__",
+        ];
+    }
+
+    /**
+     * @return array<string,string>
+     */
+    private function getTemplateUrls(): array
+    {
+        $urls = [];
+
+        foreach (array_keys($this->blocks) as $blockId)
+        {
+            $urls[$blockId] = URL::signedRoute('builder.template', [
+                'block' => $blockId,
+                'languages' => $this->languages,
+            ]);
+        }
+
+        return $urls;
+    }
 
     /**
      * @param mixed $input
@@ -152,12 +199,21 @@ final class InputBuilder extends Component
      */
     private function resolveItems(mixed $value): array
     {
-        if (!is_array($value) && !is_object($value))
+        $items = [];
+
+        if (is_array($value) || is_object($value))
         {
-            return [];
+            foreach (array_values((array) $value) as $index => $item)
+            {
+                $items[] = [
+                    'block' => $this->blocks[(string) data_get($item, 'block_id')] ?? null,
+                    'item' => $item,
+                    'uuid' => data_get($item, 'uuid', 'item-' . $index),
+                ];
+            }
         }
 
-        return array_values((array) $value);
+        return $items;
     }
 
     /**

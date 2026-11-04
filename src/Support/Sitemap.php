@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Narsil\Cms\Models\Hosts\Host;
 use Narsil\Cms\Models\Hosts\HostLocale;
 use Narsil\Cms\Models\Hosts\HostLocaleLanguage;
+use Narsil\Cms\Models\Pages\Page;
 use Narsil\Cms\Models\Sites\SitePage;
 
 #endregion
@@ -102,9 +103,9 @@ class Sitemap
 
         $defaultLanguage = $languages->first();
 
-        foreach ($this->tree as $page)
+        foreach ($this->tree as $sitePage)
         {
-            $slug = $page->getTranslationWithoutFallback(SitePage::RELATION_URLS, $defaultLanguage->{HostLocaleLanguage::LANGUAGE});
+            $slug = $sitePage->urlPaths[$defaultLanguage->{HostLocaleLanguage::LANGUAGE}] ?? null;
 
             $location = $this->getLocation($defaultLanguage->{HostLocaleLanguage::LANGUAGE}, $slug);
 
@@ -116,7 +117,7 @@ class Sitemap
             {
                 $language = $hostLocaleLanguage->{HostLocaleLanguage::LANGUAGE};
 
-                $slug = $page->getTranslationWithoutFallback(SitePage::RELATION_URLS, $language);
+                $slug = $sitePage->urlPaths[$language] ?? null;
 
                 $location = $this->getLocation($language, $slug);
 
@@ -131,8 +132,10 @@ class Sitemap
                 $url->appendChild($xlink);
             }
 
-            $this->appendChangeFreq($url, $page->{SitePage::CHANGE_FREQ});
-            $this->appendPriority($url, $page->{SitePage::PRIORITY});
+            $revision = $sitePage->revision($sitePage->previewRevision);
+
+            $this->appendChangeFreq($url, $revision?->{Page::CHANGE_FREQ});
+            $this->appendPriority($url, $revision?->{Page::PRIORITY});
         }
 
         $country = Str::lower($this->hostLocale->{HostLocale::COUNTRY});

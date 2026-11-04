@@ -8,7 +8,7 @@ const OVERLAY_ID = "narsil-live-editor-overlay";
 
 /**
  * Spread onto the root element of a rendered block so the preview can map it
- * back to its entity node.
+ * back to its page node.
  */
 export function nodeAttributes(nodeId?: string | null): Record<string, string> {
   return nodeId ? { [NODE_ATTRIBUTE]: nodeId } : {};

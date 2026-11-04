@@ -24,7 +24,7 @@ class TemplateFactory extends Factory
         $slug = $this->faker->slug(1);
 
         return [
-            Template::TABLE_NAME => Str::snake($slug),
+            Template::HANDLE => Str::snake($slug),
             Template::SINGULAR => Str::headline($slug),
             Template::PLURAL => Str::headline($slug),
         ];

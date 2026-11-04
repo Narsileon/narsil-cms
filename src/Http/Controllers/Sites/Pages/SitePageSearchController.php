@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\App;
 use Narsil\Base\Http\Controllers\RedirectController;
 use Narsil\Base\Http\Data\OptionData;
 use Narsil\Base\Http\Requests\SearchRequest;
+use Narsil\Cms\Models\Pages\Page;
 use Narsil\Cms\Models\Sites\SitePage;
 
 #endregion
@@ -21,7 +22,6 @@ class SitePageSearchController extends RedirectController
 
     /**
      * @param SearchRequest $request
-     * @param string $search
      *
      * @return JsonResponse
      */
@@ -35,15 +35,27 @@ class SitePageSearchController extends RedirectController
             ->when($search, function ($query) use ($locale, $search)
             {
                 return $query
-                    ->where(SitePage::SLUG . '->' . $locale, 'like', "%$search%");
+                    ->whereHas(SitePage::RELATION_REVISIONS, function ($query) use ($locale, $search)
+                    {
+                        $query->where(Page::SLUG . '->' . $locale, 'like', "%$search%");
+                    });
+            })
+            ->when($request->input('types'), function ($query) use ($request)
+            {
+                $query->whereHas(SitePage::RELATION_REVISIONS, function ($query) use ($request)
+                {
+                    $query->whereIn(Page::TEMPLATE_ID, $request->input('types'));
+                });
             })
             ->get()
             ->map(function (SitePage $sitePage)
             {
+                $sitePage->previewRevision = true;
+
                 return new OptionData(
-                    label: $sitePage->{SitePage::SLUG},
+                    label: $sitePage->revision($sitePage->previewRevision)?->{Page::SLUG},
                     value: $sitePage->{SitePage::ID},
-                );
+                )->identifier($sitePage->{SitePage::ATTRIBUTE_IDENTIFIER});
             })
             ->all();
 

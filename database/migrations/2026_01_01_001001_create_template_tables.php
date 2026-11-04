@@ -174,7 +174,7 @@ return new class() extends Migration
             $blueprint
                 ->id(Template::ID);
             $blueprint
-                ->string(Template::TABLE_NAME)
+                ->string(Template::HANDLE)
                 ->unique();
             $blueprint
                 ->jsonb(Template::SINGULAR);

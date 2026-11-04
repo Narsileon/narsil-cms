@@ -10,32 +10,21 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
 use Narsil\Base\Http\Data\OptionData;
+use Narsil\Base\Models\Forms\AbstractForm;
 use Narsil\Base\Observers\ModelObserver;
-use Narsil\Base\Traits\AuditLoggable;
-use Narsil\Base\Traits\Blameable;
-use Narsil\Base\Traits\HasDatetimes;
-use Narsil\Base\Traits\HasTranslations;
 use Narsil\Cms\Database\Factories\TemplateFactory;
-use Narsil\Cms\Observers\TemplateObserver;
 use Narsil\Cms\Policies\TemplatePolicy;
 
 #endregion
 
 #[ObservedBy(ModelObserver::class)]
-#[ObservedBy(TemplateObserver::class)]
 #[UseFactory(TemplateFactory::class)]
 #[UsePolicy(TemplatePolicy::class)]
-class Template extends Model
+class Template extends AbstractForm
 {
-    use AuditLoggable;
-    use Blameable;
-    use HasDatetimes;
     use HasFactory;
-    use HasTranslations;
 
     #region CONSTRUCTOR
 
@@ -45,10 +34,6 @@ class Template extends Model
     public function __construct(array $attributes = [])
     {
         $this->table = self::TABLE;
-
-        $this->mergeGuarded([
-            self::ID,
-        ]);
 
         $this->translatable = [
             self::SINGULAR,
@@ -76,11 +61,11 @@ class Template extends Model
     #region • COLUMNS
 
     /**
-     * The name of the "id" column.
+     * The name of the "handle" column.
      *
      * @var string
      */
-    final public const ID = 'id';
+    final public const HANDLE = 'handle';
 
     /**
      * The name of the "plural" column.
@@ -95,13 +80,6 @@ class Template extends Model
      * @var string
      */
     final public const SINGULAR = 'singular';
-
-    /**
-     * The name of the "table name" column.
-     *
-     * @var string
-     */
-    final public const TABLE_NAME = 'table_name';
 
     #endregion
 
@@ -130,74 +108,6 @@ class Template extends Model
     #endregion
 
     #region PUBLIC METHODS
-
-    /**
-     * @return string
-     */
-    public function entityClass(): string
-    {
-        $namespace = $this->entityNamespace();
-
-        $class = Str::studly(Str::singular($this->{self::TABLE_NAME}));
-
-        return "$namespace\\$class";
-    }
-
-    /**
-     * @return string
-     */
-    public function entityNamespace(): string
-    {
-        $namespace = Str::studly(Str::plural($this->{self::TABLE_NAME}));
-
-        return "App\\Models\\$namespace";
-    }
-
-    /**
-     * @return string
-     */
-    public function entityNodeClass(): string
-    {
-        return $this->entityClass() . 'Node';
-    }
-
-    /**
-     * @return string
-     */
-    public function entityNodeRelationClass(): string
-    {
-        return $this->entityClass() . 'NodeRelation';
-    }
-
-    /**
-     * @return string
-     */
-    public function entityNodeRelationTable(): string
-    {
-        $table = Str::snake(Str::singular($this->{self::TABLE_NAME}));
-
-        return $table . '_node_relation';
-    }
-
-    /**
-     * @return string
-     */
-    public function entityNodeTable(): string
-    {
-        $table = Str::snake(Str::singular($this->{self::TABLE_NAME}));
-
-        return $table . '_nodes';
-    }
-
-    /**
-     * @return string
-     */
-    public function entityTable(): string
-    {
-        $table = Str::snake(Str::plural($this->{self::TABLE_NAME}));
-
-        return $table;
-    }
 
     /**
      * {@inheritDoc}

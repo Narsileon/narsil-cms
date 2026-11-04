@@ -6,12 +6,9 @@ namespace Narsil\Cms\Models\Sites;
 
 #region USE
 
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -21,23 +18,17 @@ use Illuminate\Support\Facades\Session;
 use Narsil\Base\Http\Data\OptionData;
 use Narsil\Base\Interfaces\Searchable;
 use Narsil\Base\Traits\HasIdentifier;
-use Narsil\Base\Traits\HasTranslations;
-use Narsil\Cms\Database\Factories\SitePageFactory;
 use Narsil\Cms\Models\Hosts\HostLocaleLanguage;
+use Narsil\Cms\Models\Pages\Page;
 use Narsil\Cms\Models\TreeModel;
-use Narsil\Cms\Observers\SitePageObserver;
 use Narsil\Cms\Policies\SitePagePolicy;
 
 #endregion
 
-#[UseFactory(SitePageFactory::class)]
-#[ObservedBy(SitePageObserver::class)]
 #[UsePolicy(SitePagePolicy::class)]
 final class SitePage extends TreeModel implements Searchable
 {
-    use HasFactory;
     use HasIdentifier;
-    use HasTranslations;
 
     #region CONSTRUCTOR
 
@@ -48,25 +39,12 @@ final class SitePage extends TreeModel implements Searchable
     {
         $this->table = self::TABLE;
 
-        $this->translatable = [
-            self::ENTITY,
-            self::META_DESCRIPTION,
-            self::OPEN_GRAPH_DESCRIPTION,
-            self::OPEN_GRAPH_TITLE,
-            self::SLUG,
-            self::TITLE,
-        ];
-
         $this->with = [
-            self::RELATION_ENTITIES,
+            self::RELATION_DRAFT,
+            self::RELATION_PUBLISHED_REVISION,
             self::RELATION_OVERRIDE,
             self::RELATION_URL,
         ];
-
-        $this->mergeCasts([
-            self::PRIORITY => 'float',
-            self::SHOW_IN_MENU => 'boolean',
-        ]);
 
         $this->mergeGuarded([
             self::ID,
@@ -89,25 +67,11 @@ final class SitePage extends TreeModel implements Searchable
     #region • COLUMNS
 
     /**
-     * The name of the "adapter" column.
-     *
-     * @var string
-     */
-    final public const ADAPTER = 'adapter';
-
-    /**
      * The name of the "change freq" column.
      *
      * @var string
      */
     final public const CHANGE_FREQ = 'change_freq';
-
-    /**
-     * The name of the "collection" column.
-     *
-     * @var string
-     */
-    final public const COLLECTION = 'collection';
 
     /**
      * The name of the "country" column.
@@ -117,11 +81,11 @@ final class SitePage extends TreeModel implements Searchable
     final public const COUNTRY = 'country';
 
     /**
-     * The name of the "entity" column.
+     * The name of the "draft page uuid" column.
      *
      * @var string
      */
-    final public const ENTITY = 'entity';
+    final public const DRAFT_PAGE_UUID = 'draft_page_uuid';
 
     /**
      * The name of the "meta description" column.
@@ -157,6 +121,13 @@ final class SitePage extends TreeModel implements Searchable
      * @var string
      */
     final public const OPEN_GRAPH_TYPE = 'open_graph_type';
+
+    /**
+     * The name of the "published page uuid" column.
+     *
+     * @var string
+     */
+    final public const PUBLISHED_PAGE_UUID = 'published_page_uuid';
 
     /**
      * The name of the "priority" column.
@@ -202,14 +173,46 @@ final class SitePage extends TreeModel implements Searchable
 
     #endregion
 
-    #region • RELATIONS
+    #region • QUERY PARAMETERS
 
     /**
-     * The name of the "entities" relation.
+     * The name of the preview country query parameter.
      *
      * @var string
      */
-    final public const RELATION_ENTITIES = 'entities';
+    final public const QUERY_COUNTRY = '_country';
+
+    /**
+     * The name of the preview editor query parameter.
+     *
+     * @var string
+     */
+    final public const QUERY_EDITOR = '_editor';
+
+    /**
+     * The name of the preview language query parameter.
+     *
+     * @var string
+     */
+    final public const QUERY_LANGUAGE = '_preview_language';
+
+    /**
+     * The name of the preview page query parameter.
+     *
+     * @var string
+     */
+    final public const QUERY_PAGE = '_page';
+
+    #endregion
+
+    #region • RELATIONS
+
+    /**
+     * The name of the "draft" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_DRAFT = 'draft';
 
     /**
      * The name of the "override" relation.
@@ -224,6 +227,20 @@ final class SitePage extends TreeModel implements Searchable
      * @var string
      */
     final public const RELATION_OVERRIDES = 'overrides';
+
+    /**
+     * The name of the "published revision" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_PUBLISHED_REVISION = 'published_revision';
+
+    /**
+     * The name of the "revisions" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_REVISIONS = 'revisions';
 
     /**
      * The name of the "site" relation.
@@ -247,6 +264,20 @@ final class SitePage extends TreeModel implements Searchable
     final public const RELATION_URLS = 'urls';
 
     #endregion
+
+    #endregion
+
+    #region PROPERTIES
+
+    /**
+     * @var bool
+     */
+    public bool $previewRevision = false;
+
+    /**
+     * @var array
+     */
+    public array $urlPaths = [];
 
     #endregion
 
@@ -291,12 +322,44 @@ final class SitePage extends TreeModel implements Searchable
     }
 
     /**
+     * @param bool $preview
+     *
+     * @return Page|null
+     */
+    public function revision(bool $preview = true): ?Page
+    {
+        $revision = $this->{self::RELATION_PUBLISHED_REVISION};
+
+        if ($preview)
+        {
+            $revision = $this->{self::RELATION_DRAFT};
+
+            if (!$revision)
+            {
+                if ($this->relationLoaded(self::RELATION_REVISIONS))
+                {
+                    $revision = $this->{self::RELATION_REVISIONS}->firstWhere(Page::REVISION, '>', 0);
+                }
+                else
+                {
+                    $revision = $this
+                        ->revisions()
+                        ->where(Page::REVISION, '>', 0)
+                        ->first();
+                }
+            }
+        }
+
+        return $revision;
+    }
+
+    /**
      * {@inheritDoc}
      */
     public function toOption(): OptionData
     {
         return new OptionData(
-            label: $this->{self::SLUG},
+            label: $this->revision($this->previewRevision)?->{Page::SLUG},
             value: $this->{self::ID},
         )
             ->identifier($this->{self::ATTRIBUTE_IDENTIFIER});
@@ -305,22 +368,17 @@ final class SitePage extends TreeModel implements Searchable
     #region • RELATIONSHIPS
 
     /**
-     * @return HasMany
+     * @return BelongsTo
      */
-    final public function entities(): HasMany
+    public function draft(): BelongsTo
     {
-        return $this
-            ->hasMany(
-                SitePageEntity::class,
-                SitePageEntity::SITE_PAGE_ID,
-                self::ID,
-            );
+        return $this->belongsTo(Page::class, self::DRAFT_PAGE_UUID, Page::UUID);
     }
 
     /**
      * @return HasOne
      */
-    final public function override(): HasOne
+    public function override(): HasOne
     {
         return $this
             ->hasOne(
@@ -334,7 +392,7 @@ final class SitePage extends TreeModel implements Searchable
     /**
      * @return HasMany
      */
-    final public function overrides(): HasMany
+    public function overrides(): HasMany
     {
         return $this
             ->hasMany(
@@ -347,7 +405,25 @@ final class SitePage extends TreeModel implements Searchable
     /**
      * @return BelongsTo
      */
-    final public function site(): BelongsTo
+    public function published_revision(): BelongsTo
+    {
+        return $this->belongsTo(Page::class, self::PUBLISHED_PAGE_UUID, Page::UUID);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function revisions(): HasMany
+    {
+        return $this
+            ->hasMany(Page::class, Page::SITE_PAGE_ID, self::ID)
+            ->orderByDesc(Page::REVISION);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function site(): BelongsTo
     {
         return $this
             ->belongsTo(
@@ -360,7 +436,7 @@ final class SitePage extends TreeModel implements Searchable
     /**
      * @return HasOne
      */
-    final public function url(): HasOne
+    public function url(): HasOne
     {
         $locale = App::getLocale();
 
@@ -379,7 +455,7 @@ final class SitePage extends TreeModel implements Searchable
     /**
      * @return HasMany
      */
-    final public function urls(): HasMany
+    public function urls(): HasMany
     {
         return $this
             ->hasMany(

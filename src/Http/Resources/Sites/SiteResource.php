@@ -58,12 +58,12 @@ class SiteResource extends JsonResource
      */
     protected function getPages(Request $request): array
     {
-        $tree = new Tree($this->{Site::RELATION_PAGES})
+        $tree = new Tree($this->{Site::RELATION_SITE_PAGES})
             ->getNestedTree();
 
         $pages = $tree->map(function ($page) use ($request)
         {
-            $resource = new SitePageNestedTreeResource($page, $this->{Site::HOSTNAME});
+            $resource = new SitePageNestedTreeResource($page);
 
             return $resource->toArray($request);
         })->toArray();

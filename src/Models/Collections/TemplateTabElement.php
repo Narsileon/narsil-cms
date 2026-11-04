@@ -9,12 +9,13 @@ namespace Narsil\Cms\Models\Collections;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Narsil\Base\Models\Forms\AbstractFormElement;
 use Narsil\Cms\Observers\TemplateTabElementObserver;
 
 #endregion
 
 #[ObservedBy(TemplateTabElementObserver::class)]
-class TemplateTabElement extends Element
+class TemplateTabElement extends AbstractFormElement
 {
     #region CONSTRUCTOR
 

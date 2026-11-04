@@ -43,7 +43,7 @@ class TemplateTable extends Table
                 visibility: true,
             ),
             TextColumn::make(
-                id: Template::TABLE_NAME,
+                id: Template::HANDLE,
                 visibility: true,
             ),
             TextColumn::make(

@@ -18,6 +18,13 @@ final class LayoutBlockSeeder extends Seeder
     #region CONSTANTS
 
     /**
+     * The handle of the layout block.
+     *
+     * @var string
+     */
+    public const HANDLE = 'layout';
+
+    /**
      * The name of the "padding" block.
      *
      * @var string
@@ -40,7 +47,7 @@ final class LayoutBlockSeeder extends Seeder
      */
     public function run(): Block
     {
-        if ($block = Block::firstWhere(Block::HANDLE, 'layout'))
+        if ($block = Block::firstWhere(Block::HANDLE, self::HANDLE))
         {
             return $block;
         }
@@ -70,7 +77,7 @@ final class LayoutBlockSeeder extends Seeder
             )
             ->create([
                 Block::COLLAPSIBLE => true,
-                Block::HANDLE => 'layout',
+                Block::HANDLE => self::HANDLE,
                 Block::LABEL => 'Layout',
             ]);
     }
