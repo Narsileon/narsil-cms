@@ -26,6 +26,7 @@ use Narsil\Cms\Contracts\Actions\LiveEditor\CreatePageBlockNode;
 use Narsil\Cms\Contracts\Actions\LiveEditor\DeletePageNode;
 use Narsil\Cms\Contracts\Actions\LiveEditor\ReorderPageNodes;
 use Narsil\Cms\Contracts\Actions\LiveEditor\UpdatePageNode;
+use Narsil\Cms\Contracts\Actions\Mcp\GeneratePageMetadata;
 use Narsil\Cms\Contracts\Actions\Pages\CreatePage;
 use Narsil\Cms\Contracts\Actions\Pages\ReplicatePage;
 use Narsil\Cms\Contracts\Actions\Pages\SyncPageNodes;
@@ -146,6 +147,7 @@ class ServiceProvider extends CmsServiceProvider
             ->action(CreatePageBlockNode::class, Implementations\Actions\LiveEditor\CreatePageBlockNode::class)
             ->action(CreateSitePage::class, Implementations\Actions\Sites\CreateSitePage::class)
             ->action(DeletePageNode::class, Implementations\Actions\LiveEditor\DeletePageNode::class)
+            ->action(GeneratePageMetadata::class, Implementations\Actions\Mcp\GeneratePageMetadata::class)
             ->action(ReorderPageNodes::class, Implementations\Actions\LiveEditor\ReorderPageNodes::class)
             ->action(ReplicateBlock::class, Implementations\Actions\Blocks\ReplicateBlock::class)
             ->action(ReplicateField::class, Implementations\Actions\Fields\ReplicateField::class)
