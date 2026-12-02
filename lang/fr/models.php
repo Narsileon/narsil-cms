@@ -19,7 +19,6 @@ use Narsil\Cms\Models\Pages\Page;
 use Narsil\Cms\Models\Redirect;
 use Narsil\Cms\Models\Sites\Site;
 use Narsil\Cms\Models\Sites\SitePage;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 
@@ -39,5 +38,4 @@ return [
     SitePage::TABLE => 'page|pages',
     Template::TABLE => 'modèle|modèles',
     TemplateTab::TABLE => 'onglet|onglets',
-    ValidationRule::TABLE => 'regle de validation|règles de validation',
 ];

@@ -9,6 +9,7 @@ namespace Narsil\Cms\Providers;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Narsil\Cms\Contracts\Menus\CmsSidebar;
 use Narsil\Cms\Livewire\LiveEditor;
@@ -42,7 +43,7 @@ final class ViewServiceProvider extends ServiceProvider
             $navigation['sidebars']['cms'] = app(CmsSidebar::class)->jsonSerialize();
             $sidebarName = $data['sidebarName'];
 
-            if (str_starts_with(request()->path(), 'narsil/cms'))
+            if (Str::startsWith(request()->path(), 'narsil/cms'))
             {
                 $sidebarName = 'cms';
             }

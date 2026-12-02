@@ -53,7 +53,11 @@ final class BlockDefinition extends AbstractModelDefinition
         {
             if ($context->model instanceof Block)
             {
-                app(SyncBlockElements::class)->run($context->model, Arr::get($context->attributes, Block::RELATION_ELEMENTS, []));
+                app(SyncBlockElements::class)
+                    ->run(
+                        $context->model,
+                        Arr::get($context->attributes, Block::RELATION_ELEMENTS, [])
+                    );
             }
         };
 

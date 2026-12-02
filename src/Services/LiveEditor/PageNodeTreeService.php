@@ -205,7 +205,11 @@ class PageNodeTreeService
 
             if ($element->{AbstractFormElement::BASE_TYPE} !== Field::TABLE)
             {
-                $tree = array_merge($tree, $this->processNodes($node->{PageNode::UUID}));
+                $children = $this->processNodes($node->{PageNode::UUID});
+
+                $tree = collect($tree)
+                    ->merge($children)
+                    ->all();
 
                 continue;
             }

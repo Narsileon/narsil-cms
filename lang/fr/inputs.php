@@ -11,7 +11,7 @@ use Narsil\Cms\Http\Data\Forms\Inputs\PageInputData;
 #endregion
 
 return [
-    BuilderInputData::TYPE => 'Builder',
+    BuilderInputData::TYPE => 'Constructeur',
     LinkInputData::TYPE => 'Lien',
     PageInputData::TYPE => 'Entité',
 ];

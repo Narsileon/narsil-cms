@@ -128,12 +128,12 @@ final class LiveEditor extends Component
                 'Blocks can only be added to a builder.',
             );
 
-            $allowedBlockIds = array_map(
+            $allowedBlockIds = Arr::map(
+                $parentTree['allowedBlocks'],
                 function (array $block): int
                 {
                     return (int) $block['block_id'];
                 },
-                $parentTree['allowedBlocks'],
             );
 
             abort_unless(in_array($blockId, $allowedBlockIds, true), 422);
@@ -142,7 +142,6 @@ final class LiveEditor extends Component
 
             $this->selectNode($node->{PageNode::UUID});
             $this->previewVersion++;
-
         });
     }
 
@@ -154,12 +153,12 @@ final class LiveEditor extends Component
     public function changeCountry(string $country): void
     {
         $bootstrap = app(LiveEditorSessionService::class)->bootstrap($this->getSitePage(), $this->previewCountry);
-        $countries = array_map(
+        $countries = Arr::map(
+            $bootstrap[LiveEditorSessionService::COUNTRIES],
             function (mixed $option): string
             {
-                return (string) data_get($option, OptionData::VALUE, '');
+                return (string) Arr::get($option, OptionData::VALUE, $option->{OptionData::VALUE} ?? '');
             },
-            $bootstrap[LiveEditorSessionService::COUNTRIES],
         );
 
         abort_unless(in_array($country, $countries, true), 422);
@@ -178,12 +177,12 @@ final class LiveEditor extends Component
     public function changeLanguage(string $language): void
     {
         $bootstrap = app(LiveEditorSessionService::class)->bootstrap($this->getSitePage(), $this->previewCountry);
-        $languages = array_map(
+        $languages = Arr::map(
+            Arr::get($bootstrap[LiveEditorSessionService::PAGE_FORM], HostLocale::RELATION_LANGUAGES, []),
             function (mixed $option): string
             {
-                return (string) data_get($option, OptionData::VALUE, '');
+                return (string) Arr::get($option, OptionData::VALUE, $option->{OptionData::VALUE} ?? '');
             },
-            data_get($bootstrap[LiveEditorSessionService::PAGE_FORM], HostLocale::RELATION_LANGUAGES, []),
         );
 
         abort_unless(in_array($language, $languages, true), 422);
@@ -206,7 +205,8 @@ final class LiveEditor extends Component
 
             abort_unless($node->{PageNode::BLOCK_ID}, 422);
 
-            app(DeletePageNode::class)->run($node);
+            app(DeletePageNode::class)
+                ->run($node);
 
             if ($this->selectedNodeId === $nodeUuid)
             {
@@ -215,7 +215,6 @@ final class LiveEditor extends Component
             }
 
             $this->previewVersion++;
-
         });
     }
 
@@ -290,12 +289,12 @@ final class LiveEditor extends Component
                 'Only builder nodes can be reordered.',
             );
 
-            $currentUuids = array_map(
+            $currentUuids = Arr::map(
+                $parentTree['children'],
                 function (array $node): string
                 {
                     return (string) $node['id'];
                 },
-                $parentTree['children'],
             );
             $submittedUuids = $orderedUuids;
             $expectedUuids = $currentUuids;
@@ -308,7 +307,6 @@ final class LiveEditor extends Component
             app(ReorderPageNodes::class)->run($parent, $orderedUuids);
 
             $this->previewVersion++;
-
         });
     }
 
@@ -340,7 +338,6 @@ final class LiveEditor extends Component
 
             $this->blockData = app(PageNodeInspectorService::class)->build($revision, $node->refresh())['data'];
             $this->previewVersion++;
-
         });
     }
 
@@ -535,7 +532,7 @@ final class LiveEditor extends Component
             if (isset($page['label']) && is_array($page['label']))
             {
                 $labels = $page['label'];
-                $pages[$index]['label'] = $labels[app()->getLocale()] ?? (array_values($labels)[0] ?? '');
+                $pages[$index]['label'] = $labels[app()->getLocale()] ?? (Arr::first($labels) ?? '');
             }
 
             if (isset($page['live_editor_url']))

@@ -102,7 +102,7 @@ final class CmsSidebar extends Menu implements Contract
             $this->add(
                 new MenuItem('pages.' . $template->{Template::HANDLE})
                     ->group(ModelService::getTableLabel(SitePage::TABLE))
-                    ->icon('fa-solid-file')
+                    ->icon($template->{Template::ICON} ?? 'fa-solid-file')
                     ->label($template->{Template::SINGULAR}, false)
                     ->route('pages.index')
                     ->parameters(['template' => $template->{Template::HANDLE}])
@@ -146,7 +146,7 @@ final class CmsSidebar extends Menu implements Contract
      */
     protected function addStructuresGroup(): void
     {
-        $group = trans('narsil-cms::ui.structures');
+        $group = trans('narsil::ui.structures');
 
         $this
             ->add(
@@ -190,7 +190,7 @@ final class CmsSidebar extends Menu implements Contract
             ->add(
                 new MenuItem('dashboard')
                     ->icon('fa-solid-chart-pie')
-                    ->label(trans('narsil-cms::ui.dashboard'))
+                    ->label(trans('narsil::ui.dashboard'))
                     ->route('dashboard')
             );
 

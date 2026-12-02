@@ -36,7 +36,7 @@ class DashboardController extends RenderController
      */
     protected function getDescription(): string
     {
-        return trans('narsil-cms::ui.dashboard');
+        return trans('narsil::ui.dashboard');
     }
 
     /**
@@ -44,7 +44,7 @@ class DashboardController extends RenderController
      */
     protected function getTitle(): string
     {
-        return trans('narsil-cms::ui.dashboard');
+        return trans('narsil::ui.dashboard');
     }
 
     #endregion

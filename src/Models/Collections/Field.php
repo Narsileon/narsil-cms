@@ -14,11 +14,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Narsil\Base\Models\Forms\AbstractInput;
+use Narsil\Base\Models\ValidationRule;
+use Narsil\Base\Services\InputService;
+use Narsil\Base\Traits\HasValidationRules;
 use Narsil\Cms\Database\Factories\FieldFactory;
-use Narsil\Cms\Models\ValidationRule;
 use Narsil\Cms\Policies\FieldPolicy;
-use Narsil\Cms\Services\FieldService;
-use Narsil\Cms\Traits\HasValidationRules;
 
 #endregion
 
@@ -37,6 +37,7 @@ class Field extends AbstractInput
     public function __construct(array $attributes = [])
     {
         $this->table = self::TABLE;
+
         $this->with = [
             self::RELATION_BLOCKS,
             self::RELATION_OPTIONS,
@@ -78,18 +79,18 @@ class Field extends AbstractInput
     final public const RELATION_BLOCK_ELEMENTS = 'block_elements';
 
     /**
-     * The name of the "template tab elements" relation.
-     *
-     * @var string
-     */
-    final public const RELATION_TEMPLATE_TAB_ELEMENTS = 'template_tab_elements';
-
-    /**
      * The name of the "blocks" relation.
      *
      * @var string
      */
     final public const RELATION_BLOCKS = 'blocks';
+
+    /**
+     * The name of the "template tab elements" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_TEMPLATE_TAB_ELEMENTS = 'template_tab_elements';
 
     #endregion
 
@@ -109,20 +110,6 @@ class Field extends AbstractInput
             BlockElement::RELATION_BASE,
             BlockElement::BASE_TYPE,
             BlockElement::BASE_ID,
-            self::ID
-        );
-    }
-
-    /**
-     * @return MorphMany
-     */
-    final public function template_tab_elements(): MorphMany
-    {
-        return $this->morphMany(
-            TemplateTabElement::class,
-            TemplateTabElement::RELATION_BASE,
-            TemplateTabElement::BASE_TYPE,
-            TemplateTabElement::BASE_ID,
             self::ID
         );
     }
@@ -154,6 +141,20 @@ class Field extends AbstractInput
                 self::ID,
             )
             ->orderby(FieldOption::POSITION);
+    }
+
+    /**
+     * @return MorphMany
+     */
+    final public function template_tab_elements(): MorphMany
+    {
+        return $this->morphMany(
+            TemplateTabElement::class,
+            TemplateTabElement::RELATION_BASE,
+            TemplateTabElement::BASE_TYPE,
+            TemplateTabElement::BASE_ID,
+            self::ID
+        );
     }
 
     /**
@@ -189,7 +190,7 @@ class Field extends AbstractInput
             {
                 if ($type = $this->{self::TYPE})
                 {
-                    return FieldService::getIcon($type);
+                    return InputService::getIcon($type);
                 }
 
                 return null;

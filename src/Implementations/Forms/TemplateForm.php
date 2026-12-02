@@ -9,6 +9,8 @@ namespace Narsil\Cms\Implementations\Forms;
 use Illuminate\Database\Eloquent\Model;
 use Narsil\Base\Http\Data\Forms\FieldData;
 use Narsil\Base\Http\Data\Forms\FormStepData;
+use Narsil\Base\Http\Data\Forms\Inputs\IconInputData;
+use Narsil\Base\Http\Data\Forms\Inputs\RelationsInputData;
 use Narsil\Base\Http\Data\Forms\Inputs\TextInputData;
 use Narsil\Base\Http\Data\OptionData;
 use Narsil\Base\Implementations\Form;
@@ -17,7 +19,6 @@ use Narsil\Base\Services\RouteService;
 use Narsil\Cms\Contracts\Forms\TemplateForm as Contract;
 use Narsil\Cms\Contracts\Forms\TemplateTabElementForm;
 use Narsil\Cms\Contracts\Forms\TemplateTabForm;
-use Narsil\Cms\Http\Data\Forms\Inputs\RelationsInputData;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\BlockElement;
 use Narsil\Cms\Models\Collections\Field;
@@ -110,6 +111,10 @@ class TemplateForm extends Form implements Contract
                         input: new TextInputData(),
                     ),
                     new FieldData(
+                        id: Template::ICON,
+                        input: new IconInputData(defaultValue: 'fa-solid-file'),
+                    ),
+                    new FieldData(
                         id: Template::SINGULAR,
                         required: true,
                         translatable: true,
@@ -128,7 +133,7 @@ class TemplateForm extends Form implements Contract
                         input: new RelationsInputData()
                             ->set('form', app(TemplateTabForm::class))
                             ->intermediate(
-                                label: trans('narsil-cms::validation.attributes.tab'),
+                                label: trans('narsil::validation.attributes.tab'),
                                 optionLabel: TemplateTab::LABEL,
                                 optionValue: TemplateTab::HANDLE,
                                 relation: new FieldData(

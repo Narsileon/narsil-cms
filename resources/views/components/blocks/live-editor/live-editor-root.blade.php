@@ -1,5 +1,12 @@
 @php
+
+	#region USE
+
+	use Illuminate\Support\Arr;
 	use Narsil\Base\Enums\RequestMethodEnum;
+
+	#endregion
+
 @endphp
 
 <div
@@ -80,10 +87,10 @@
 					class="hover:bg-accent hover:text-primary focus-visible:ring-ring inline-flex size-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2"
 				>
 					<x-narsil::ui.avatar.avatar-root>
-						@if (data_get($auth, 'avatar'))
+						@if (Arr::get($auth, 'avatar'))
 							<x-narsil::ui.avatar.avatar-image
 								:src="$auth->avatar"
-								alt="{{ data_get($auth, 'full_name', 'User') }}"
+								alt="{{ Arr::get($auth, 'full_name', 'User') }}"
 							/>
 						@endif
 						<x-narsil::ui.avatar.avatar-fallback>
@@ -224,7 +231,7 @@
 							class="grid gap-3 p-3"
 						>
 							@foreach ($bootstrap['tree'] as $node)
-								@if (data_get($node, 'type') === 'builder')
+								@if (Arr::get($node, 'type') === 'builder')
 									<x-narsil-cms::blocks.live-editor.content-tree-node
 										:node="$node"
 										:selected-node-id="$selectedNodeId"

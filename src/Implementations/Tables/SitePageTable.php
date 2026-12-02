@@ -33,6 +33,15 @@ final class SitePageTable extends Table
 
     #endregion
 
+    #region PROPERTIES
+
+    /**
+     * @var Template
+     */
+    protected Template $template;
+
+    #endregion
+
     #region PUBLIC METHODS
 
     /**
@@ -82,19 +91,10 @@ final class SitePageTable extends Table
             'edit' => 'pages.edit',
             'parameter' => 'sitePage',
             'parameters' => [
-                'template' => $this->template->{Template::HANDLE}
+                'template' => $this->template->{Template::HANDLE},
             ],
         ];
     }
-
-    #endregion
-
-    #region PROPERTIES
-
-    /**
-     * @var Template
-     */
-    protected Template $template;
 
     #endregion
 }

@@ -88,7 +88,7 @@ class SitemapUrls
             {
                 $language = $url->{SiteUrl::RELATION_HOST_LOCALE_LANGUAGE}->{HostLocaleLanguage::LANGUAGE};
 
-                $page->urlPaths[$language] = ltrim(Str::replace($this->baseUrls[$language], '', $url->{SiteUrl::URL}), '/');
+                $page->urlPaths[$language] = Str::ltrim(Str::replace($this->baseUrls[$language], '', $url->{SiteUrl::URL}), '/');
             }
         }
 

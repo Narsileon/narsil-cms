@@ -1,5 +1,12 @@
 @php
+
+	#region USE
+
+	use Illuminate\Support\Arr;
 	use Illuminate\Support\Js;
+
+	#endregion
+
 @endphp
 
 <x-narsil::ui.collapsible.collapsible-root
@@ -51,36 +58,33 @@
 				<x-narsil::ui.card.card-title
 					class="grow justify-self-start font-normal"
 				>
-					{{ data_get($block, 'label', trans('narsil::ui.definition')) }}
+					{{ Arr::get($block, 'label', $block->label ?? trans('narsil::ui.definition')) }}
 				</x-narsil::ui.card.card-title>
 			</button>
 			<div
 				class="flex items-center gap-1"
 			>
 				@foreach ($languages as $language)
-					@php
-						$languageValue = $language['value'];
-					@endphp
 					<input
-						name="{{ $builderName }}[{{ $itemIndex }}][active][{{ $languageValue }}]"
+						name="{{ $builderName }}[{{ $itemIndex }}][active][{{ $language['value'] }}]"
 						type="hidden"
 						value="0"
 					>
 					<div
 						class="flex items-center"
-						x-show="formLanguage === {{ Js::from($languageValue) }}"
+						x-show="formLanguage === {{ Js::from($language['value']) }}"
 					>
 						<x-narsil::blocks.switch.switch-root
-							:checked="(bool) data_get($activeValues, $languageValue, $languageValue === app()->getLocale())"
-							:name="$builderName . '[' . $itemIndex . '][active][' . $languageValue . ']'"
+							:checked="(bool) Arr::get($activeValues, $language['value'], $language['value'] === app()->getLocale())"
+							:name="$builderName . '[' . $itemIndex . '][active][' . $language['value'] . ']'"
 							:value="1"
-							data-builder-language="{{ $languageValue }}"
-							x-on:click.capture.prevent.stop="activationDialogOpen = true; pendingLanguage = {{ Js::from($languageValue) }}; pendingValue = !checked"
+							data-builder-language="{{ $language['value'] }}"
+							x-on:click.capture.prevent.stop="activationDialogOpen = true; pendingLanguage = {{ Js::from($language['value']) }}; pendingValue = !checked"
 						>
 							<span
 								class="sr-only"
 							>
-								{{ data_get($block, 'label', trans('narsil::ui.definition')) }}
+								{{ Arr::get($block, 'label', $block->label ?? trans('narsil::ui.definition')) }}
 								- {{ $language['label'] }}
 							</span>
 						</x-narsil::blocks.switch.switch-root>
@@ -121,26 +125,20 @@
 			<x-narsil::ui.card.card-content
 				class="grid-cols-12"
 			>
-				@foreach (data_get($block, 'elements', []) as $childElement)
-					@php
-						$childId = data_get($childElement, 'id');
-						$nestedElements = data_get($childElement, 'elements');
-						$childPath = $builderId . '.' . $itemIndex . '.children.' . $childId;
-						$childValue = data_get($item, 'children.' . $childId);
-					@endphp
-					@if (is_array($nestedElements) || $nestedElements instanceof \Traversable)
+				@foreach ($elements as $child)
+					@if ($child['fieldset'])
 						<x-narsil-cms::blocks.input.input-builder-fieldset
-							:fieldset="$childElement"
-							:id="$childPath"
+							:fieldset="$child['element']"
+							:id="$child['id']"
 							:languages="$languages"
-							:value="$childValue"
+							:value="$child['value']"
 						/>
 					@else
 						<x-narsil::ui.form.form-element
-							:element="$childElement"
-							:id="$childPath"
+							:element="$child['element']"
+							:id="$child['id']"
 							:languages="$languages"
-							:value="$childValue"
+							:value="$child['value']"
 						/>
 					@endif
 				@endforeach
@@ -165,24 +163,24 @@
 					<span
 						x-show="pendingValue"
 					>
-						{{ trans('narsil-cms::dialogs.titles.activation') }}
+						{{ trans('narsil-cms::builder.dialogs.titles.activation') }}
 					</span>
 					<span
 						x-show="!pendingValue"
 					>
-						{{ trans('narsil-cms::dialogs.titles.deactivation') }}
+						{{ trans('narsil-cms::builder.dialogs.titles.deactivation') }}
 					</span>
 				</x-narsil::ui.alert-dialog.alert-dialog-title>
 				<x-narsil::ui.alert-dialog.alert-dialog-description>
 					<span
 						x-show="pendingValue"
 					>
-						{{ trans('narsil-cms::dialogs.descriptions.activation') }}
+						{{ trans('narsil-cms::builder.dialogs.descriptions.activation') }}
 					</span>
 					<span
 						x-show="!pendingValue"
 					>
-						{{ trans('narsil-cms::dialogs.descriptions.deactivation') }}
+						{{ trans('narsil-cms::builder.dialogs.descriptions.deactivation') }}
 					</span>
 				</x-narsil::ui.alert-dialog.alert-dialog-description>
 			</x-narsil::ui.alert-dialog.alert-dialog-header>
@@ -191,13 +189,13 @@
 					type="button"
 					x-on:click="setActiveLanguages(false)"
 				>
-					{{ trans('narsil-cms::dialogs.buttons.this_language') }}
+					{{ trans('narsil-cms::builder.dialogs.buttons.this_language') }}
 				</x-narsil::ui.alert-dialog.alert-dialog-action>
 				<x-narsil::ui.alert-dialog.alert-dialog-action
 					type="button"
 					x-on:click="setActiveLanguages(true)"
 				>
-					{{ trans('narsil-cms::dialogs.buttons.all_languages') }}
+					{{ trans('narsil-cms::builder.dialogs.buttons.all_languages') }}
 				</x-narsil::ui.alert-dialog.alert-dialog-action>
 				<x-narsil::ui.alert-dialog.alert-dialog-cancel
 					x-on:click="activationDialogOpen = false"

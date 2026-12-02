@@ -7,6 +7,7 @@ namespace Narsil\Cms\View\Components\Blocks\LiveEditor;
 #region USE
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\View\Component;
 
 #endregion
@@ -25,8 +26,8 @@ final class ContentTreeNode extends Component
         array $node,
         ?string $selectedNodeId,
     ) {
-        $this->isBuilder = data_get($node, 'type') === 'builder';
-        $this->isSelected = $selectedNodeId === data_get($node, 'id');
+        $this->isBuilder = Arr::get($node, 'type') === 'builder';
+        $this->isSelected = $selectedNodeId === Arr::get($node, 'id');
         $this->node = $node;
         $this->selectedNodeId = $selectedNodeId;
     }

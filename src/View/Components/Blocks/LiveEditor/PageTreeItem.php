@@ -7,6 +7,7 @@ namespace Narsil\Cms\View\Components\Blocks\LiveEditor;
 #region USE
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\View\Component;
 
 #endregion
@@ -26,7 +27,7 @@ final class PageTreeItem extends Component
         array $page,
     ) {
         $this->currentSitePageId = $currentSitePageId;
-        $this->isCurrentPage = (int) data_get($page, 'id') === $currentSitePageId;
+        $this->isCurrentPage = (int) Arr::get($page, 'id') === $currentSitePageId;
         $this->page = $page;
     }
 

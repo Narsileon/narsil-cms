@@ -7,7 +7,7 @@
 	data-builder-id="{{ $builderKey }}"
 	data-builder-name="{{ $name }}"
 	data-builder-path="{{ $id }}"
-	data-builder-template-error="{{ trans('narsil-cms::errors.descriptions.builder_load_failed') }}"
+	data-builder-template-error="{{ trans('narsil-cms::builder.load_failed') }}"
 	x-bind:aria-busy="templateLoading"
 	x-data="narsilSortableList({
     itemsRef: 'items',

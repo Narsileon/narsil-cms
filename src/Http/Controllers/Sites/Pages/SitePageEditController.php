@@ -59,7 +59,7 @@ class SitePageEditController extends RenderController
             ]),
             'previewUrl' => app(LiveEditorSessionService::class)->previewUrl($sitePage),
             'revisionColumns' => [
-                'number' => Str::ucfirst(trans('narsil-cms::validation.attributes.revision')),
+                'number' => Str::ucfirst(trans('narsil::validation.attributes.revision')),
                 'createdAt' => Str::ucfirst(trans('narsil::validation.attributes.created_at')),
                 'creator' => Str::ucfirst(trans('narsil::validation.attributes.created_by')),
             ],

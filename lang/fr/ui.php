@@ -12,7 +12,6 @@ return [
     'content' => 'Contenu',
     'copy_clipboard' => 'Copier dans le presse-papiers',
     'countries' => 'Pays',
-    'dashboard' => 'Tableau de bord',
     'default_country' => 'Pays par défaut',
     'element' => 'Élément',
     'elements' => 'Éléments',
@@ -47,9 +46,7 @@ return [
     'sites' => 'Sites',
     'social_media' => 'Réseaux sociaux',
     'structure' => 'Structure',
-    'structures' => 'Structures',
     'system' => 'Système',
     'table' => 'Tableau',
     'user_settings' => 'Paramètres utilisateur',
-    'validation' => 'Validation',
 ];

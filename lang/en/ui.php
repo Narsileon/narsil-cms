@@ -12,7 +12,6 @@ return [
     'content' => 'Content',
     'copy_clipboard' => 'Copy to clipboard',
     'countries' => 'Countries',
-    'dashboard' => 'Dashboard',
     'default_country' => 'Default country',
     'element' => 'Element',
     'elements' => 'Elements',
@@ -47,9 +46,7 @@ return [
     'sites' => 'Sites',
     'social_media' => 'Social media',
     'structure' => 'Structure',
-    'structures' => 'Structures',
     'system' => 'System',
     'table' => 'Table',
     'user_settings' => 'User settings',
-    'validation' => 'Validation',
 ];

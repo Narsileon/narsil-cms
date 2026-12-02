@@ -59,12 +59,14 @@ return new class() extends Migration
             {
                 if (Schema::hasColumn(Host::TABLE, Site::HEADER_ID))
                 {
-                    $blueprint->dropColumn(Site::HEADER_ID);
+                    $blueprint
+                        ->dropColumn(Site::HEADER_ID);
                 }
 
                 if (Schema::hasColumn(Host::TABLE, Site::FOOTER_ID))
                 {
-                    $blueprint->dropColumn(Site::FOOTER_ID);
+                    $blueprint
+                        ->dropColumn(Site::FOOTER_ID);
                 }
             });
         }

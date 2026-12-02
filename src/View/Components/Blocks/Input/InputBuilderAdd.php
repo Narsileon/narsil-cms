@@ -11,7 +11,7 @@ use Illuminate\View\Component;
 
 #endregion
 
-final class InputBuilderAdd extends Component
+class InputBuilderAdd extends Component
 {
     #region CONSTRUCTOR
 
@@ -53,6 +53,11 @@ final class InputBuilderAdd extends Component
     public readonly string $builderId;
 
     /**
+     * @var boolean
+     */
+    public readonly bool $connectAbove;
+
+    /**
      * @var string|null
      */
     public readonly ?string $placeholder;
@@ -61,11 +66,6 @@ final class InputBuilderAdd extends Component
      * @var boolean
      */
     public readonly bool $tail;
-
-    /**
-     * @var boolean
-     */
-    public readonly bool $connectAbove;
 
     #endregion
 

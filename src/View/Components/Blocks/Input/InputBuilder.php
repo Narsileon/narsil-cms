@@ -7,13 +7,16 @@ namespace Narsil\Cms\View\Components\Blocks\Input;
 #region USE
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
+use Narsil\Base\Http\Data\OptionData;
+use Narsil\Cms\Http\Data\Forms\Inputs\BuilderInputData;
 
 #endregion
 
-final class InputBuilder extends Component
+class InputBuilder extends Component
 {
     #region CONSTRUCTOR
 
@@ -138,7 +141,7 @@ final class InputBuilder extends Component
 
         if ($matches[1] !== [])
         {
-            $parentDepth = (int) end($matches[1]);
+            $parentDepth = (int) Arr::last($matches[1]);
             $depth = $parentDepth + 1;
             $builderKey .= "-__BUILDER_UUID_{$parentDepth}__";
         }
@@ -157,10 +160,13 @@ final class InputBuilder extends Component
     {
         $urls = [];
 
-        foreach (array_keys($this->blocks) as $blockId)
+        $blockIds = collect($this->blocks)
+            ->keys();
+
+        foreach ($blockIds as $blockId)
         {
-            $urls[$blockId] = URL::signedRoute('builder.template', [
-                'block' => $blockId,
+            $urls[$blockId] = URL::signedRoute($this->input->templateRoute, [
+                $this->input->templateParameter => $blockId,
                 'languages' => $this->languages,
             ]);
         }
@@ -177,9 +183,9 @@ final class InputBuilder extends Component
     {
         $blocks = [];
 
-        foreach (data_get($input, 'elements', []) as $block)
+        foreach (Arr::get($input, BuilderInputData::ELEMENTS, $input->{BuilderInputData::ELEMENTS} ?? []) as $block)
         {
-            $blockId = data_get($block, 'block_id');
+            $blockId = Arr::get($block, 'block_id', $block->block_id ?? null);
 
             if ($blockId === null)
             {
@@ -203,12 +209,15 @@ final class InputBuilder extends Component
 
         if (is_array($value) || is_object($value))
         {
-            foreach (array_values((array) $value) as $index => $item)
+            $sourceItems = collect((array) $value)
+                ->values();
+
+            foreach ($sourceItems as $index => $item)
             {
                 $items[] = [
-                    'block' => $this->blocks[(string) data_get($item, 'block_id')] ?? null,
+                    'block' => $this->blocks[(string) Arr::get($item, 'block_id', $item->block_id ?? null)] ?? null,
                     'item' => $item,
-                    'uuid' => data_get($item, 'uuid', 'item-' . $index),
+                    'uuid' => Arr::get($item, 'uuid', $item->uuid ?? 'item-' . $index),
                 ];
             }
         }
@@ -229,12 +238,12 @@ final class InputBuilder extends Component
         {
             foreach ($languages as $language)
             {
-                $value = (string) data_get($language, 'value', '');
+                $value = (string) Arr::get($language, OptionData::VALUE, $language->{OptionData::VALUE} ?? '');
 
                 if ($value !== '')
                 {
                     $resolvedLanguages[] = [
-                        'label' => data_get($language, 'label', $value),
+                        'label' => Arr::get($language, OptionData::LABEL, $language->{OptionData::LABEL} ?? $value),
                         'value' => $value,
                     ];
                 }

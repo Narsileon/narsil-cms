@@ -26,11 +26,14 @@ final class SitePageFormResource extends JsonResource
         $sitePage = $this->resource;
         $sitePage->previewRevision = true;
         $revision = $sitePage->revision();
-        $data = array_merge(
-            $revision?->toArrayWithTranslations() ?? [],
-            $revision?->getTranslations() ?? [],
-            $sitePage->attributesToArray(),
-        );
+        $revisionAttributes = $revision?->toArrayWithTranslations() ?? [];
+        $revisionTranslations = $revision?->getTranslations() ?? [];
+        $attributes = $sitePage->attributesToArray();
+
+        $data = collect($revisionAttributes)
+            ->merge($revisionTranslations)
+            ->merge($attributes)
+            ->all();
         $data[Page::CONTENT] = [];
 
         if ($revision)

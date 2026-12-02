@@ -1,4 +1,14 @@
 @php
+
+	#region USE
+
+	use Illuminate\Support\Arr;
+
+	#endregion
+
+@endphp
+
+@php
 	$classes = twMerge(
 	    'relative z-10 flex justify-center',
 	    "before:absolute before:bottom-full before:left-1/2 before:h-2 before:border-l before:border-dashed before:border-gray-500 before:content-['']",
@@ -40,16 +50,16 @@
 						@foreach ($blocks as $block)
 							<x-narsil::ui.dropdown-menu.dropdown-menu-item
 								:data-builder-placeholder-id="$placeholder ?? null"
-								data-builder-block-id="{{ data_get($block, 'block_id') }}"
+								data-builder-block-id="{{ Arr::get($block, 'block_id') }}"
 								data-builder-id="{{ $builderId }}"
 								x-on:click="$dispatch('narsil-builder-add', { builderId: $el.dataset.builderId, blockId: $el.dataset.builderBlockId, placeholderId: $el.dataset.builderPlaceholderId }); $dispatch('dropdown-menu-close')"
 							>
-								@if (data_get($block, 'icon'))
+								@if (Arr::get($block, 'icon'))
 									<x-narsil::ui.icon.icon-root
-										:name="data_get($block, 'icon')"
+										:name="Arr::get($block, 'icon')"
 									/>
 								@endif
-								{{ data_get($block, 'label', trans('narsil::ui.definition')) }}
+								{{ Arr::get($block, 'label', $block->label ?? trans('narsil::ui.definition')) }}
 							</x-narsil::ui.dropdown-menu.dropdown-menu-item>
 						@endforeach
 					</x-narsil::ui.dropdown-menu.dropdown-menu-popup>

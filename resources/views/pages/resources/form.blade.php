@@ -1,3 +1,13 @@
+@php
+
+	#region USE
+
+	use Illuminate\Support\Arr;
+
+	#endregion
+
+@endphp
+
 @extends('narsil::layouts.auth')
 
 @section('body')
@@ -10,7 +20,7 @@
 				<div
 					class="flex items-center gap-1 overflow-hidden transition-[width] delay-100 duration-300"
 				>
-					@if (data_get($data, 'has_published_revision'))
+					@if (Arr::get($data, 'has_published_revision'))
 						<span
 							aria-label="{{ trans('narsil-cms::revisions.published') }}"
 							class="size-2 shrink-0 rounded-full bg-green-500"
@@ -18,7 +28,7 @@
 							title="{{ trans('narsil-cms::revisions.published') }}"
 						></span>
 					@endif
-					@if (data_get($data, 'has_new_revision'))
+					@if (Arr::get($data, 'has_new_revision'))
 						<span
 							aria-label="{{ trans('narsil-cms::revisions.saved') }}"
 							class="size-2 shrink-0 rounded-full bg-amber-500"
@@ -26,7 +36,7 @@
 							title="{{ trans('narsil-cms::revisions.saved') }}"
 						></span>
 					@endif
-					@if (data_get($data, 'has_draft'))
+					@if (Arr::get($data, 'has_draft'))
 						<span
 							aria-label="{{ trans('narsil-cms::revisions.draft') }}"
 							class="size-2 shrink-0 rounded-full bg-red-500"
@@ -43,11 +53,11 @@
 				<div
 					class="grid gap-2 border-b px-4 pb-4 pt-2"
 				>
-					@foreach (data_get($publish, 'steps', []) as $step)
-						@foreach (data_get($step, 'elements', []) as $element)
+					@foreach (Arr::get($publish, 'steps', $publish->steps ?? []) as $step)
+						@foreach (Arr::get($step, 'elements', $step->elements ?? []) as $element)
 							<x-narsil::ui.form.form-element
 								:element="$element"
-								:languages="data_get($publish, 'languages', [])"
+								:languages="Arr::get($publish, 'languages', $publish->languages ?? [])"
 							/>
 						@endforeach
 					@endforeach
@@ -65,7 +75,7 @@
 						:options="collect($revisions)
 						    ->map(fn($revision) => ['label' => 'Revision ' . $revision->revision, 'value' => $revision->uuid])
 						    ->all()"
-						:value="request('revision', data_get($revisions, '0.uuid'))"
+						:value="request('revision', Arr::get($revisions, '0.uuid'))"
 						trigger-class="w-full"
 						x-on:select-change.window="if ($event.detail.id === 'revision') { const params = new URLSearchParams(window.location.search); params.set('revision', $event.detail.value); window.location.search = params.toString(); }"
 					/>
@@ -97,8 +107,9 @@
 					>
 						@foreach ($countries as $country)
 							@php
-								$countryValue = data_get($country, 'value');
-								$selectedCountry = request('country', data_get($countries, '0.value')) == $countryValue;
+								$firstCountry = Arr::get($countries, 0);
+								$countryValue = Arr::get($country, 'value', $country->value ?? null);
+								$selectedCountry = request('country', Arr::get($firstCountry, 'value', $firstCountry->value ?? null)) == $countryValue;
 							@endphp
 							<a
 								aria-current="{{ $selectedCountry ? 'true' : 'false' }}"
@@ -109,7 +120,7 @@
 								<span
 									class="{{ $selectedCountry ? 'before:animate-pulse before:bg-constructive' : 'before:bg-foreground' }} relative pl-5 font-normal before:absolute before:left-0 before:top-1/2 before:size-1.5 before:-translate-y-1/2 before:rounded-full"
 								>
-									{{ data_get($country, 'label') }}
+									{{ Arr::get($country, 'label', $country->label ?? null) }}
 								</span>
 							</a>
 						@endforeach

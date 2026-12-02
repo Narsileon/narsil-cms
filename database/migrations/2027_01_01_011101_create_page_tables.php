@@ -88,8 +88,6 @@ return new class() extends Migration
             $blueprint
                 ->integer(Page::REVISION);
             $blueprint
-                ->unique([Page::SITE_PAGE_ID, Page::REVISION]);
-            $blueprint
                 ->jsonb(Page::TITLE);
             $blueprint
                 ->jsonb(Page::SLUG);
@@ -141,6 +139,15 @@ return new class() extends Migration
                 ->nullOnDelete();
         });
 
+        Schema::table(Page::TABLE, function (Blueprint $blueprint)
+        {
+            $blueprint
+                ->unique([
+                    Page::SITE_PAGE_ID,
+                    Page::REVISION,
+                ]);
+        });
+
         Schema::table(SitePage::TABLE, function (Blueprint $blueprint)
         {
             $blueprint
@@ -173,11 +180,6 @@ return new class() extends Migration
             $blueprint
                 ->foreignUuid(PageNodeRelation::OWNER_NODE_UUID);
             $blueprint
-                ->foreign([PageNodeRelation::OWNER_NODE_UUID, PageNodeRelation::OWNER_UUID])
-                ->references([PageNode::UUID, PageNode::OWNER_UUID])
-                ->on(PageNode::TABLE)
-                ->cascadeOnDelete();
-            $blueprint
                 ->string(PageNodeRelation::LANGUAGE);
             $blueprint
                 ->string(PageNodeRelation::TARGET_ID);
@@ -188,6 +190,21 @@ return new class() extends Migration
                     PageNodeRelation::TARGET_TYPE,
                     PageNodeRelation::TARGET_ID,
                 ]);
+        });
+
+        Schema::table(PageNodeRelation::TABLE, function (Blueprint $blueprint)
+        {
+            $blueprint
+                ->foreign([
+                    PageNodeRelation::OWNER_NODE_UUID,
+                    PageNodeRelation::OWNER_UUID,
+                ])
+                ->references([
+                    PageNode::UUID,
+                    PageNode::OWNER_UUID,
+                ])
+                ->on(PageNode::TABLE)
+                ->cascadeOnDelete();
         });
     }
 
@@ -243,10 +260,19 @@ return new class() extends Migration
         Schema::table(PageNode::TABLE, function (Blueprint $blueprint)
         {
             $blueprint
-                ->unique([PageNode::UUID, PageNode::OWNER_UUID]);
+                ->unique([
+                    PageNode::UUID,
+                    PageNode::OWNER_UUID,
+                ]);
             $blueprint
-                ->foreign([PageNode::PARENT_UUID, PageNode::OWNER_UUID])
-                ->references([PageNode::UUID, PageNode::OWNER_UUID])
+                ->foreign([
+                    PageNode::PARENT_UUID,
+                    PageNode::OWNER_UUID,
+                ])
+                ->references([
+                    PageNode::UUID,
+                    PageNode::OWNER_UUID,
+                ])
                 ->on(PageNode::TABLE)
                 ->cascadeOnDelete();
         });

@@ -11,6 +11,7 @@ use Narsil\Cms\Contracts\Requests\BuilderTemplateRequest;
 use Narsil\Cms\Http\Data\Forms\FieldsetData;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Hosts\HostLocale;
+use Narsil\Cms\View\Components\Blocks\Input\InputBuilderItem;
 
 #endregion
 
@@ -28,10 +29,17 @@ final class BuilderTemplateController
     {
         $attributes = $request->validated();
 
-        return view('narsil-cms::builder.template', [
-            'block' => FieldsetData::fromBlock($block),
-            'languages' => $attributes[HostLocale::RELATION_LANGUAGES],
-        ]);
+        $component = new InputBuilderItem(
+            block: FieldsetData::fromBlock($block),
+            builderId: '__BUILDER_NAME__.__BUILDER_PATH__',
+            builderName: '__BUILDER_NAME__[__BUILDER_PATH__]',
+            item: [],
+            itemIndex: '__BUILDER_INDEX_0__',
+            itemUuid: '__BUILDER_UUID_0__',
+            languages: $attributes[HostLocale::RELATION_LANGUAGES],
+        );
+
+        return $component->render()->with($component->data());
     }
 
     #endregion

@@ -94,13 +94,6 @@ class Block extends AbstractInputGroup
     final public const RELATION_BLOCK_ELEMENTS = 'block_elements';
 
     /**
-     * The name of the "template tab elements" relation.
-     *
-     * @var string
-     */
-    final public const RELATION_TEMPLATE_TAB_ELEMENTS = 'template_tab_elements';
-
-    /**
      * The name of the "blocks" relation.
      *
      * @var string
@@ -113,6 +106,13 @@ class Block extends AbstractInputGroup
      * @var string
      */
     final public const RELATION_FIELDS = 'fields';
+
+    /**
+     * The name of the "template tab elements" relation.
+     *
+     * @var string
+     */
+    final public const RELATION_TEMPLATE_TAB_ELEMENTS = 'template_tab_elements';
 
     #endregion
 
@@ -132,20 +132,6 @@ class Block extends AbstractInputGroup
             BlockElement::RELATION_BASE,
             BlockElement::BASE_TYPE,
             BlockElement::BASE_ID,
-            self::ID
-        );
-    }
-
-    /**
-     * @return MorphMany
-     */
-    final public function template_tab_elements(): MorphMany
-    {
-        return $this->morphMany(
-            TemplateTabElement::class,
-            TemplateTabElement::RELATION_BASE,
-            TemplateTabElement::BASE_TYPE,
-            TemplateTabElement::BASE_ID,
             self::ID
         );
     }
@@ -194,6 +180,20 @@ class Block extends AbstractInputGroup
                 BlockElement::BASE_ID,
             )
             ->using(BlockElement::class);
+    }
+
+    /**
+     * @return MorphMany
+     */
+    final public function template_tab_elements(): MorphMany
+    {
+        return $this->morphMany(
+            TemplateTabElement::class,
+            TemplateTabElement::RELATION_BASE,
+            TemplateTabElement::BASE_TYPE,
+            TemplateTabElement::BASE_ID,
+            self::ID
+        );
     }
 
     #endregion

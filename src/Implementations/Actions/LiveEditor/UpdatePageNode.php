@@ -36,7 +36,7 @@ class UpdatePageNode extends Action implements Contract
             return $node;
         }
 
-        if (array_key_exists(PageNode::ACTIVE, $attributes))
+        if (Arr::exists($attributes, PageNode::ACTIVE))
         {
             $node->{PageNode::ACTIVE} = $attributes[PageNode::ACTIVE];
             $node->save();

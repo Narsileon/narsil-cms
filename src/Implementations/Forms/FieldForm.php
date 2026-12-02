@@ -7,6 +7,7 @@ namespace Narsil\Cms\Implementations\Forms;
 #region USE
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Narsil\Base\Helpers\Translator;
 use Narsil\Base\Http\Data\Forms\FieldData;
 use Narsil\Base\Http\Data\Forms\FieldsetData;
@@ -16,13 +17,13 @@ use Narsil\Base\Http\Data\Forms\Inputs\SelectInputData;
 use Narsil\Base\Http\Data\Forms\Inputs\TextInputData;
 use Narsil\Base\Http\Data\OptionData;
 use Narsil\Base\Implementations\Form;
+use Narsil\Base\Models\ValidationRule;
 use Narsil\Base\Narsil;
 use Narsil\Base\Services\FormService;
 use Narsil\Base\Services\ModelService;
 use Narsil\Base\Services\RouteService;
 use Narsil\Cms\Contracts\Forms\FieldForm as Contract;
 use Narsil\Cms\Models\Collections\Field;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 
@@ -51,7 +52,7 @@ class FieldForm extends Form implements Contract
     {
         $options = [];
 
-        foreach (app(Narsil::class)->fields() as $type => $input)
+        foreach (app(Narsil::class)->fieldsFor('cms') as $type => $input)
         {
             $label = Translator::trans("inputs.$type");
 
@@ -78,15 +79,21 @@ class FieldForm extends Form implements Contract
 
         $settings = [];
 
-        $type = request()->header('X-Narsil-Form-Reload') === 'true'
-            ? request()->input(Field::TYPE)
-            : data_get($this->model, Field::TYPE);
+        $type = Arr::get($this->model, Field::TYPE);
+
+        if (request()->header('X-Narsil-Form-Reload') === 'true')
+        {
+            $type = request()->input(Field::TYPE);
+        }
 
         if ($type)
         {
-            $concrete = app(Narsil::class)->fields()[$type] ?? null;
+            $concrete = app(Narsil::class)->fieldsFor('cms')[$type] ?? null;
 
-            $settings = $concrete::getInputForm(Field::SETTINGS);
+            if ($concrete)
+            {
+                $settings = $concrete::getInputForm(Field::SETTINGS);
+            }
         }
 
         $typeOptions = static::getTypeOptions();
@@ -134,7 +141,7 @@ class FieldForm extends Form implements Contract
             ),
             new FormStepData(
                 id: 'validation',
-                label: trans('narsil-cms::ui.validation'),
+                label: trans('narsil::ui.validation'),
                 elements: [
                     new FieldData(
                         id: Field::RELATION_VALIDATION_RULES,

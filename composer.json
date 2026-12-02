@@ -2,15 +2,12 @@
   "$schema": "https://getcomposer.org/schema.json",
   "name": "narsil/cms",
   "type": "library",
-  "description": "Headless CMS based on Laravel, Blade, and Livewire",
   "keywords": [
-    "base-ui",
-    "cms",
+    "alpine",
+    "blade",
     "laravel",
-    "narsil",
     "livewire",
-    "tailwind",
-    "vite"
+    "tailwind"
   ],
   "license": "proprietary",
   "require": {
@@ -19,11 +16,6 @@
   "autoload": {
     "psr-4": {
       "Narsil\\Cms\\": "src/"
-    }
-  },
-  "autoload-dev": {
-    "psr-4": {
-      "Tests\\": "tests/"
     }
   },
   "scripts": {
@@ -45,10 +37,6 @@
     "dev": [
       "Composer\\Config::disableProcessTimeout",
       "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite"
-    ],
-    "test": [
-      "@php artisan config:clear --ansi",
-      "@php artisan test"
     ]
   },
   "config": {
@@ -56,7 +44,6 @@
     "preferred-install": "dist",
     "sort-packages": true,
     "allow-plugins": {
-      "pestphp/pest-plugin": true,
       "php-http/discovery": true
     }
   },

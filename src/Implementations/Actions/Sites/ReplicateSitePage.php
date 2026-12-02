@@ -31,14 +31,19 @@ class ReplicateSitePage extends Action implements Contract
         return DB::transaction(function () use ($page)
         {
             $data = new SitePageFormResource($page)->toArray(request());
-            $data[SitePage::TITLE] = array_map(function (string $title): string
+            $revision = $page->revision($page->previewRevision);
+            $titles = $revision?->getTranslations(Page::TITLE) ?? [];
+
+            $data[SitePage::TITLE] = Arr::map($titles, function (string $title): string
             {
                 return $title . ' (copy)';
-            }, $page->revision($page->previewRevision)?->getTranslations(Page::TITLE) ?? []);
-            $data[SitePage::SLUG] = array_map(function (string $slug): string
+            });
+            $slugs = $revision?->getTranslations(Page::SLUG) ?? [];
+
+            $data[SitePage::SLUG] = Arr::map($slugs, function (string $slug): string
             {
                 return $slug . '-copy-' . Str::lower(Str::random(6));
-            }, $page->revision($page->previewRevision)?->getTranslations(Page::SLUG) ?? []);
+            });
             $copy = app(CreateSitePage::class)->run(
                 $page
                     ->site()

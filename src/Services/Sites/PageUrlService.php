@@ -86,9 +86,13 @@ final class PageUrlService
             {
                 return $locale->{HostLocale::RELATION_LANGUAGES}->modelKeys();
             });
+            $candidateUrls = collect($seen)
+                ->keys()
+                ->all();
+
             $conflict = SiteUrl::query()
                 ->whereNotIn(SiteUrl::HOST_LOCALE_LANGUAGE_UUID, $languageIds)
-                ->whereIn(SiteUrl::URL, array_keys($seen))
+                ->whereIn(SiteUrl::URL, $candidateUrls)
                 ->exists();
 
             if ($conflict)
@@ -141,10 +145,10 @@ final class PageUrlService
                 if ($parentId !== null)
                 {
                     $slug = $revision->getTranslationWithFallback(Page::SLUG, $language->{HostLocaleLanguage::LANGUAGE});
-                    $nextPath = trim($path . '/' . rawurlencode((string) $slug), '/');
+                    $nextPath = Str::trim($path . '/' . rawurlencode((string) $slug), '/');
                 }
 
-                $url = rtrim($base, '/');
+                $url = Str::rtrim($base, '/');
 
                 if ($nextPath !== '')
                 {

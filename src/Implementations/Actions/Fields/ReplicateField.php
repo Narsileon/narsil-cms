@@ -7,13 +7,13 @@ namespace Narsil\Cms\Implementations\Actions\Fields;
 #region USE
 
 use Narsil\Base\Implementations\Action;
+use Narsil\Base\Models\ValidationRule;
 use Narsil\Base\Services\DatabaseService;
 use Narsil\Cms\Contracts\Actions\Fields\ReplicateField as Contract;
 use Narsil\Cms\Contracts\Actions\Fields\SyncFieldBlocks;
 use Narsil\Cms\Contracts\Actions\Fields\SyncFieldOptions;
 use Narsil\Cms\Contracts\Actions\Fields\SyncFieldValidationRules;
 use Narsil\Cms\Models\Collections\Field;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 

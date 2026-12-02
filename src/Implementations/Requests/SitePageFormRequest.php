@@ -6,7 +6,9 @@ namespace Narsil\Cms\Implementations\Requests;
 
 #region USE
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Narsil\Base\Enums\AbilityEnum;
 use Narsil\Base\Implementations\FormRequest;
 use Narsil\Cms\Contracts\Requests\SitePageFormRequest as Contract;
@@ -75,9 +77,9 @@ class SitePageFormRequest extends FormRequest implements Contract
 
             if (is_array($translations))
             {
-                $attributes[$key] = array_filter($translations, function (mixed $value): bool
+                $attributes[$key] = Arr::where($translations, function (mixed $value): bool
                 {
-                    return is_string($value) && trim($value) !== '';
+                    return is_string($value) && Str::trim($value) !== '';
                 });
             }
         }

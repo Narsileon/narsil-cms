@@ -6,6 +6,7 @@ namespace Narsil\Cms\Http\Collections;
 
 #region USE
 
+use Illuminate\Support\Arr;
 use Narsil\Base\Http\Collections\DataTableCollection as BaseDataTableCollection;
 
 #endregion
@@ -91,18 +92,18 @@ class DataTableCollection extends BaseDataTableCollection
         $state['column_order'] = ['_status', ...$columnOrder];
         $payload['meta']['state'] = $state;
 
-        $payload['data'] = array_map(function (array $row): array
+        $payload['data'] = Arr::map($payload['data'], function (array $row): array
         {
-            $publishedUuid = data_get($row, 'published_revision.uuid');
+            $publishedUuid = Arr::get($row, 'published_revision.uuid');
 
             $row['_status'] = [
-                'draft' => (bool) data_get($row, 'draft'),
+                'draft' => (bool) Arr::get($row, 'draft'),
                 'published' => filled($publishedUuid),
-                'saved' => $publishedUuid !== data_get($row, 'uuid'),
+                'saved' => $publishedUuid !== Arr::get($row, 'uuid'),
             ];
 
             return $row;
-        }, $payload['data']);
+        });
 
         return $payload;
     }

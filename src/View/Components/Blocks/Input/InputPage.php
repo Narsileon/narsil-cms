@@ -135,7 +135,11 @@ final class InputPage extends Component
 
                 return $page->toOption();
             });
-            $options = Collection::make($options)->merge($selectedOptions)->unique(OptionData::VALUE)->values()->all();
+            $options = Collection::make($options)
+                ->merge($selectedOptions)
+                ->unique(OptionData::VALUE)
+                ->values()
+                ->all();
         }
 
         return $options;

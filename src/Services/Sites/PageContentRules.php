@@ -12,16 +12,19 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Narsil\Base\Enums\OperatorEnum;
 use Narsil\Base\Http\Data\Forms\FieldData;
+use Narsil\Base\Http\Data\Forms\InputData;
 use Narsil\Base\Http\Data\Forms\Inputs\TableInputData;
 use Narsil\Base\Models\Forms\AbstractFormCondition;
 use Narsil\Base\Models\Forms\AbstractFormElement;
+use Narsil\Base\Models\ValidationRule;
+use Narsil\Base\Narsil;
 use Narsil\Base\Validation\FormRule;
+use Narsil\Cms\Http\Data\Forms\Inputs\BuilderInputData;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\Field;
 use Narsil\Cms\Models\Collections\Template;
 use Narsil\Cms\Models\Collections\TemplateTab;
 use Narsil\Cms\Models\Pages\PageNode;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 
@@ -169,7 +172,11 @@ final class PageContentRules
                 $key = $path . '.' . $handle;
             }
 
-            return $this->conditionMatches(Arr::get($values, $key), $condition->{AbstractFormCondition::OPERATOR}, $condition->{AbstractFormCondition::VALUE});
+            return $this->conditionMatches(
+                Arr::get($values, $key),
+                $condition->{AbstractFormCondition::OPERATOR},
+                $condition->{AbstractFormCondition::VALUE},
+            );
         });
     }
 
@@ -201,7 +208,7 @@ final class PageContentRules
                 {
                     $attributes[$key] = $handle;
                 }
-                elseif ($field->{Field::TYPE} === 'builder')
+                elseif ($field->{Field::TYPE} === BuilderInputData::TYPE)
                 {
                     $attributes["$key.*"] = $handle;
 
@@ -260,6 +267,18 @@ final class PageContentRules
                     ->pluck(ValidationRule::HANDLE)
                     ->toArray();
 
+                $inputClass = app(Narsil::class)->fields()[$field->{Field::TYPE}] ?? null;
+
+                if ($inputClass)
+                {
+                    $settings = (array) $field->{Field::SETTINGS};
+                    $inputRules = $inputClass::validationRules($settings);
+
+                    $fieldValidationRules = collect($fieldValidationRules)
+                        ->merge($inputRules)
+                        ->all();
+                }
+
                 $fieldRules = [];
 
                 if ($element->{AbstractFormElement::REQUIRED} && $this->conditionsMatch($element, $path, $values))
@@ -280,30 +299,47 @@ final class PageContentRules
 
                 if ($element->{AbstractFormElement::TRANSLATABLE})
                 {
-                    $rules[$key] = array_merge([FormRule::LIST], $fieldRules);
+                    $rules[$key] = collect([FormRule::LIST])
+                        ->merge($fieldRules)
+                        ->all();
 
                     $rules["$key.*"] = $fieldValidationRules;
                 }
                 elseif ($field->{Field::TYPE} === TableInputData::TYPE)
                 {
-                    $rules[$key] = array_merge([FormRule::LIST], $fieldRules);
+                    $rules[$key] = collect([FormRule::LIST])
+                        ->merge($fieldRules)
+                        ->all();
 
                     foreach (Arr::get((array) $field->{Field::SETTINGS}, TableInputData::COLUMNS, []) as $column)
                     {
                         $columnRules = [FormRule::NULLABLE];
 
-                        if (data_get($column, FieldData::REQUIRED, false))
+                        if (Arr::get($column, FieldData::REQUIRED, false))
                         {
                             $columnRules = [FormRule::REQUIRED];
                         }
 
-                        $columnKey = data_get($column, FieldData::ID);
+                        $columnInput = Arr::get($column, FieldData::INPUT, []);
+                        $columnType = Arr::get($columnInput, InputData::TYPE);
+                        $columnClass = app(Narsil::class)->fields()[$columnType] ?? null;
+
+                        if ($columnClass)
+                        {
+                            $inputRules = $columnClass::validationRules((array) $columnInput);
+
+                            $columnRules = collect($columnRules)
+                                ->merge($inputRules)
+                                ->all();
+                        }
+
+                        $columnKey = Arr::get($column, FieldData::ID);
                         $rules["$key.*.$columnKey"] = $columnRules;
                     }
                 }
-                elseif ($field->{Field::TYPE} === 'builder')
+                elseif ($field->{Field::TYPE} === BuilderInputData::TYPE)
                 {
-                    $rules[$key] = array_merge([FormRule::LIST], $fieldRules, [function (string $attribute, mixed $value, mixed $fail) use ($field): void
+                    $validateBuilder = function (string $attribute, mixed $value, mixed $fail) use ($field): void
                     {
                         if (is_array($value))
                         {
@@ -343,11 +379,18 @@ final class PageContentRules
                                 }
                             }
                         }
-                    }]);
+                    };
+
+                    $rules[$key] = collect([FormRule::LIST])
+                        ->merge($fieldRules)
+                        ->merge([$validateBuilder])
+                        ->all();
                 }
                 else
                 {
-                    $rules[$key] = array_merge($fieldRules, $fieldValidationRules);
+                    $rules[$key] = collect($fieldRules)
+                        ->merge($fieldValidationRules)
+                        ->all();
                 }
             }
             else

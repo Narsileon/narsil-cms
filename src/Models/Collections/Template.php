@@ -68,6 +68,13 @@ class Template extends AbstractForm
     final public const HANDLE = 'handle';
 
     /**
+     * The name of the "icon" column.
+     *
+     * @var string
+     */
+    final public const ICON = 'icon';
+
+    /**
      * The name of the "plural" column.
      *
      * @var string

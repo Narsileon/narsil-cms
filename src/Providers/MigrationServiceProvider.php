@@ -6,13 +6,8 @@ namespace Narsil\Cms\Providers;
 
 #region USE
 
-use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
-use Narsil\Cms\Database\Seeders\ValidationRuleSeeder;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 
@@ -43,13 +38,6 @@ final class MigrationServiceProvider extends ServiceProvider
             DB::statement('DROP SCHEMA IF EXISTS cms CASCADE');
         }
 
-        Event::listen(MigrationsEnded::class, function ()
-        {
-            if (Schema::hasTable(ValidationRule::TABLE))
-            {
-                new ValidationRuleSeeder()->run();
-            }
-        });
     }
 
     /**

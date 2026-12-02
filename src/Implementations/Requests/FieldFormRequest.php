@@ -7,8 +7,10 @@ namespace Narsil\Cms\Implementations\Requests;
 #region USE
 
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Narsil\Base\Enums\AbilityEnum;
 use Narsil\Base\Implementations\FormRequest;
+use Narsil\Base\Narsil;
 use Narsil\Base\Validation\FormRule;
 use Narsil\Cms\Contracts\Requests\FieldFormRequest as Contract;
 use Narsil\Cms\Models\Collections\Field;
@@ -37,7 +39,7 @@ class FieldFormRequest extends FormRequest implements Contract
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             Field::DESCRIPTION => [
                 FormRule::LIST,
                 FormRule::NULLABLE,
@@ -56,10 +58,6 @@ class FieldFormRequest extends FormRequest implements Contract
             Field::LABEL => [
                 FormRule::LIST,
                 FormRule::REQUIRED,
-            ],
-            Field::DESCRIPTION => [
-                FormRule::LIST,
-                FormRule::NULLABLE,
             ],
             Field::PLACEHOLDER => [
                 FormRule::LIST,
@@ -91,6 +89,25 @@ class FieldFormRequest extends FormRequest implements Contract
                 FormRule::SOMETIMES,
             ],
         ];
+
+        $input = app(Narsil::class)->fieldsFor('cms')[$this->input(Field::TYPE)] ?? null;
+
+        $fields = app(Narsil::class)->fieldsFor('cms');
+        $fieldTypes = collect($fields)
+            ->keys()
+            ->all();
+
+        $rules[Field::TYPE][] = Rule::in($fieldTypes);
+
+        if ($input)
+        {
+            foreach ($input::settingsRules() as $key => $value)
+            {
+                $rules[Field::SETTINGS . '.' . $key] = $value;
+            }
+        }
+
+        return $rules;
     }
 
     #endregion

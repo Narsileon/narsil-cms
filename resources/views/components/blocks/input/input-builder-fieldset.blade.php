@@ -1,18 +1,28 @@
+@php
+
+	#region USE
+
+	use Illuminate\Support\Arr;
+
+	#endregion
+
+@endphp
+
 <x-narsil::ui.collapsible.collapsible-root
 	:open="true"
 	{{ $attributes->twMerge('group col-span-full rounded border') }}
 >
 	<x-narsil::ui.collapsible.collapsible-trigger
-		:disabled="!data_get($fieldset, 'collapsible', false)"
+		:disabled="!Arr::get($fieldset, 'collapsible', $fieldset->collapsible ?? false)"
 		class="bg-muted text-muted-foreground flex w-full items-center justify-between px-4 py-2 text-left"
 	>
 		<x-narsil::ui.heading.heading-root
 			level="h2"
 			variant="h6"
 		>
-			{{ data_get($fieldset, 'label', '') }}
+			{{ Arr::get($fieldset, 'label', $fieldset->label ?? '') }}
 		</x-narsil::ui.heading.heading-root>
-		@if (data_get($fieldset, 'collapsible', false))
+		@if (Arr::get($fieldset, 'collapsible', $fieldset->collapsible ?? false))
 			<x-narsil::ui.icon.icon-root
 				class="duration-300 group-data-[state=open]:rotate-180"
 				name="fa-regular-chevron-down"
@@ -22,26 +32,20 @@
 	<x-narsil::ui.collapsible.collapsible-panel
 		class="grid grid-cols-12 gap-x-4 gap-y-8 p-4"
 	>
-		@foreach (data_get($fieldset, 'elements', []) as $fieldsetElement)
-			@php
-				$elementId = data_get($fieldsetElement, 'id');
-				$childPath = $id . '.' . $elementId;
-				$childValue = data_get($value, $elementId);
-				$nestedElements = data_get($fieldsetElement, 'elements');
-			@endphp
-			@if (is_array($nestedElements) || $nestedElements instanceof \Traversable)
+		@foreach ($elements as $child)
+			@if ($child['fieldset'])
 				<x-narsil-cms::blocks.input.input-builder-fieldset
-					:fieldset="$fieldsetElement"
-					:id="$childPath"
+					:fieldset="$child['element']"
+					:id="$child['id']"
 					:languages="$languages"
-					:value="$childValue"
+					:value="$child['value']"
 				/>
 			@else
 				<x-narsil::ui.form.form-element
-					:element="$fieldsetElement"
-					:id="$childPath"
+					:element="$child['element']"
+					:id="$child['id']"
 					:languages="$languages"
-					:value="$childValue"
+					:value="$child['value']"
 				/>
 			@endif
 		@endforeach

@@ -10,9 +10,9 @@ use Narsil\Base\Http\Data\TanStackTables\Columns\DateTimeColumn;
 use Narsil\Base\Http\Data\TanStackTables\Columns\NumberColumn;
 use Narsil\Base\Http\Data\TanStackTables\Columns\TextColumn;
 use Narsil\Base\Implementations\Table;
+use Narsil\Base\Models\ValidationRule;
 use Narsil\Base\Services\ModelService;
 use Narsil\Cms\Models\Collections\Field;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 

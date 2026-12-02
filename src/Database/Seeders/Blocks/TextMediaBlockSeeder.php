@@ -8,6 +8,7 @@ namespace Narsil\Cms\Database\Seeders\Blocks;
 
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Narsil\Base\Http\Data\Forms\Inputs\AssetInputData;
 use Narsil\Base\Http\Data\Forms\Inputs\SelectInputData;
@@ -173,13 +174,13 @@ final class TextMediaBlockSeeder extends Seeder
      */
     private function getMediaPositionOptions(): array
     {
-        return array_map(function (MediaPosition $mediaPosition): array
+        return Arr::map(MediaPosition::cases(), function (MediaPosition $mediaPosition): array
         {
             return [
                 FieldOption::LABEL => Str::headline($mediaPosition->value),
                 FieldOption::VALUE => $mediaPosition->value,
             ];
-        }, MediaPosition::cases());
+        });
     }
 
     /**

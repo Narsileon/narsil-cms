@@ -181,6 +181,9 @@ return new class() extends Migration
             $blueprint
                 ->jsonb(Template::PLURAL);
             $blueprint
+                ->string(Template::ICON)
+                ->nullable();
+            $blueprint
                 ->timestamp(Template::CREATED_AT);
             $blueprint
                 ->foreignId(Template::CREATED_BY)

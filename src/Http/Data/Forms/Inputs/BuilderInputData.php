@@ -8,9 +8,11 @@ namespace Narsil\Cms\Http\Data\Forms\Inputs;
 
 use Narsil\Base\Http\Data\Forms\FieldData;
 use Narsil\Base\Http\Data\Forms\InputData;
+use Narsil\Base\Http\Data\Forms\Inputs\RelationsInputData;
 use Narsil\Base\Http\Data\OptionData;
 use Narsil\Base\Services\ModelService;
 use Narsil\Base\Services\RouteService;
+use Narsil\Cms\Http\Data\Forms\FieldsetData;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\Field;
 
@@ -25,19 +27,19 @@ class BuilderInputData extends InputData
     #region CONSTRUCTOR
 
     /**
-     * @param array $defaultValue The value of the "default value" attribute.
-     * @param FieldsetData[] $elements The value of the "elements" attribute.
+     * @param array $defaultValue
+     * @param array $elements
      *
      * @return void
      */
-    public function __construct(
-        array $defaultValue = [],
-        array $elements = [],
-    ) {
+    public function __construct(array $defaultValue = [], array $elements = [])
+    {
         $this->set(self::DEFAULT_VALUE, $defaultValue);
         $this->set(self::ELEMENTS, $elements);
+        $this->set(self::TEMPLATE_ROUTE, static::DEFAULT_TEMPLATE_ROUTE);
+        $this->set(self::TEMPLATE_PARAMETER, static::DEFAULT_TEMPLATE_PARAMETER);
 
-        parent::__construct(static::TYPE);
+        parent::__construct(self::TYPE);
     }
 
     #endregion
@@ -45,18 +47,39 @@ class BuilderInputData extends InputData
     #region CONSTANTS
 
     /**
-     * The name of the "elements" attribute.
-     *
      * @var string
      */
-    final public const ELEMENTS = 'elements';
+    public const BLOCK_ID = 'block_id';
 
     /**
-     * The name of the "type" attribute.
-     *
      * @var string
      */
-    final public const TYPE = 'builder';
+    protected const DEFAULT_TEMPLATE_PARAMETER = 'block';
+
+    /**
+     * @var string
+     */
+    protected const DEFAULT_TEMPLATE_ROUTE = 'builder.template';
+
+    /**
+     * @var string
+     */
+    public const ELEMENTS = 'elements';
+
+    /**
+     * @var string
+     */
+    public const TEMPLATE_PARAMETER = 'templateParameter';
+
+    /**
+     * @var string
+     */
+    public const TEMPLATE_ROUTE = 'templateRoute';
+
+    /**
+     * @var string
+     */
+    public const TYPE = 'builder';
 
     #endregion
 

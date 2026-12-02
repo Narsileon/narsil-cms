@@ -49,6 +49,11 @@ class TemplateFormRequest extends FormRequest implements Contract
                     Template::HANDLE,
                 )->ignore($this->template?->{Template::ID}),
             ],
+            Template::ICON => [
+                FormRule::NULLABLE,
+                FormRule::STRING,
+                FormRule::max(255),
+            ],
             Template::PLURAL => [
                 FormRule::LIST,
                 FormRule::REQUIRED,

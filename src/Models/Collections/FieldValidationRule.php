@@ -8,8 +8,8 @@ namespace Narsil\Cms\Models\Collections;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Narsil\Base\Models\ValidationRule;
 use Narsil\Base\Traits\HasUuidPrimaryKey;
-use Narsil\Cms\Models\ValidationRule;
 
 #endregion
 

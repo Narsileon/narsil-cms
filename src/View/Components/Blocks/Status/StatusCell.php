@@ -7,6 +7,7 @@ namespace Narsil\Cms\View\Components\Blocks\Status;
 #region USE
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\View\Component;
 
 #endregion
@@ -22,9 +23,9 @@ final class StatusCell extends Component
      */
     public function __construct(mixed $value = [])
     {
-        $this->draft = (bool) data_get($value, 'draft');
-        $this->published = (bool) data_get($value, 'published');
-        $this->saved = (bool) data_get($value, 'saved');
+        $this->draft = (bool) Arr::get($value, 'draft', $value->draft ?? null);
+        $this->published = (bool) Arr::get($value, 'published', $value->published ?? null);
+        $this->saved = (bool) Arr::get($value, 'saved', $value->saved ?? null);
     }
 
     #endregion

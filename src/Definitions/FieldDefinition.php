@@ -56,9 +56,21 @@ final class FieldDefinition extends AbstractModelDefinition
         {
             if ($context->model instanceof Field)
             {
-                app(SyncFieldBlocks::class)->run($context->model, Arr::pluck(Arr::get($context->attributes, Field::RELATION_BLOCKS, []), Block::ID));
-                app(SyncFieldOptions::class)->run($context->model, Arr::get($context->attributes, Field::RELATION_OPTIONS, []));
-                app(SyncFieldValidationRules::class)->run($context->model, Arr::get($context->attributes, Field::RELATION_VALIDATION_RULES, []));
+                app(SyncFieldBlocks::class)
+                    ->run(
+                        $context->model,
+                        Arr::pluck(Arr::get($context->attributes, Field::RELATION_BLOCKS, []), Block::ID)
+                    );
+                app(SyncFieldOptions::class)
+                    ->run(
+                        $context->model,
+                        Arr::get($context->attributes, Field::RELATION_OPTIONS, [])
+                    );
+                app(SyncFieldValidationRules::class)
+                    ->run(
+                        $context->model,
+                        Arr::get($context->attributes, Field::RELATION_VALIDATION_RULES, [])
+                    );
             }
         };
 

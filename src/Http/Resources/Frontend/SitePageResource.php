@@ -15,9 +15,11 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use Narsil\Base\Contracts\RelationInput;
 use Narsil\Base\Enums\AbilityEnum;
 use Narsil\Base\Http\Data\Forms\FieldData;
 use Narsil\Base\Http\Data\Forms\InputData;
+use Narsil\Base\Http\Data\Forms\Inputs\SelectInputData;
 use Narsil\Base\Http\Data\Forms\Inputs\TableInputData;
 use Narsil\Base\Models\Forms\AbstractFormElement;
 use Narsil\Base\Models\Storages\Asset;
@@ -25,6 +27,7 @@ use Narsil\Base\Narsil;
 use Narsil\Base\Services\Assets\AssetImageService;
 use Narsil\Cms\Form\Http\Resources\Frontend\FormResource;
 use Narsil\Cms\Form\Models\Form;
+use Narsil\Cms\Http\Data\Forms\Inputs\BuilderInputData;
 use Narsil\Cms\Models\Collections\Block;
 use Narsil\Cms\Models\Collections\Field;
 use Narsil\Cms\Models\Collections\Template;
@@ -109,7 +112,7 @@ class SitePageResource extends JsonResource
                     $key = "$path.$handle";
                 }
 
-                if ($field->{Field::TYPE} === 'builder')
+                if ($field->{Field::TYPE} === BuilderInputData::TYPE)
                 {
                     $blockNodes = $this->nodes->get($node->{PageNode::UUID}, []);
                     $realIndex = 0;
@@ -150,9 +153,25 @@ class SitePageResource extends JsonResource
                             ->where(PageNodeRelation::LANGUAGE, $firstRelation->{PageNodeRelation::LANGUAGE});
                     }
 
+                    $identifiers = Arr::wrap($node->{PageNode::VALUE});
+                    $relations = $relations->sortBy(function (PageNodeRelation $relation) use ($identifiers): int
+                    {
+                        $position = array_search(
+                            $relation->{PageNodeRelation::TARGET_TYPE} . '-' . $relation->{PageNodeRelation::TARGET_ID},
+                            $identifiers,
+                            true,
+                        );
+
+                        if ($position === false)
+                        {
+                            $position = count($identifiers);
+                        }
+
+                        return $position;
+                    });
                     $value = null;
 
-                    if (Arr::get((array) $field->{Field::SETTINGS}, 'multiple', false))
+                    if (Arr::get((array) $field->{Field::SETTINGS}, SelectInputData::MULTIPLE, false))
                     {
                         $value = $relations->map(function (PageNodeRelation $relation) use ($node, $request)
                         {
@@ -315,39 +334,49 @@ class SitePageResource extends JsonResource
      */
     private function getRelationValue(PageNodeRelation $relation, Request $request, PageNode $node): mixed
     {
-        $target = $relation->{PageNodeRelation::RELATION_TARGET};
+        $field = $node->{PageNode::RELATION_ELEMENT}?->{AbstractFormElement::RELATION_BASE};
+        $input = app(Narsil::class)->fields()[$field?->{Field::TYPE}] ?? null;
 
-        if ($target && class_exists(Form::class) && $relation->{PageNodeRelation::TARGET_TYPE} === Form::TABLE)
+        if ($input && is_subclass_of($input, RelationInput::class))
         {
-            $target = new FormResource($target)
-                ->toArray($request);
+            $target = $input::resolveReference($relation->{PageNodeRelation::TARGET_TYPE} . '-' . $relation->{PageNodeRelation::TARGET_ID});
         }
-        elseif ($target && $relation->{PageNodeRelation::TARGET_TYPE} === SitePage::TABLE)
+        else
         {
-            $target = $this->getPageReferenceValue($target, $request);
-        }
-        elseif ($target instanceof Asset)
-        {
-            $asset = $target->toArray();
-            $value = $node->getTranslations(PageNode::VALUE)[$relation->{PageNodeRelation::LANGUAGE}] ?? null;
-            $responsive = null;
+            $target = $relation->{PageNodeRelation::RELATION_TARGET};
 
-            if (is_array($value) && isset($value['crop']) && AssetImageService::supports($target->{Asset::PATH}))
+            if ($target && class_exists(Form::class) && $relation->{PageNodeRelation::TARGET_TYPE} === Form::TABLE)
             {
-                $sources = app(AssetImageService::class)->cached($target->{Asset::PATH}, $value['crop']);
-                $responsive = app(AssetImageService::class)->responsive($sources);
+                $target = new FormResource($target)
+                    ->toArray($request);
             }
-
-            if ($responsive !== null)
+            elseif ($target && $relation->{PageNodeRelation::TARGET_TYPE} === SitePage::TABLE)
             {
-                $asset[Asset::ATTRIBUTE_RESPONSIVE] = $responsive;
+                $target = $this->getPageReferenceValue($target, $request);
             }
+            elseif ($target instanceof Asset)
+            {
+                $asset = $target->toArray();
+                $value = $node->getTranslations(PageNode::VALUE)[$relation->{PageNodeRelation::LANGUAGE}] ?? null;
+                $responsive = null;
 
-            $target = $asset;
-        }
-        elseif ($target)
-        {
-            $target = $target->toArray();
+                if (is_array($value) && isset($value['crop']) && AssetImageService::supports($target->{Asset::PATH}))
+                {
+                    $sources = app(AssetImageService::class)->cached($target->{Asset::PATH}, $value['crop']);
+                    $responsive = app(AssetImageService::class)->responsive($sources);
+                }
+
+                if ($responsive !== null)
+                {
+                    $asset[Asset::ATTRIBUTE_RESPONSIVE] = $responsive;
+                }
+
+                $target = $asset;
+            }
+            elseif ($target)
+            {
+                $target = $target->toArray();
+            }
         }
 
         return $target;
@@ -372,10 +401,10 @@ class SitePageResource extends JsonResource
         {
             foreach (Arr::get((array) $field->{Field::SETTINGS}, TableInputData::COLUMNS, []) as $column)
             {
-                $key = data_get($column, FieldData::ID);
+                $key = Arr::get($column, FieldData::ID);
                 $identifier = Arr::get($row, $key);
 
-                if (in_array(data_get($column, FieldData::INPUT . '.' . InputData::TYPE), app(Narsil::class)->relations(), true) && is_string($identifier) && $relation = $relations->get($identifier))
+                if (in_array(Arr::get($column, FieldData::INPUT . '.' . InputData::TYPE), app(Narsil::class)->relations(), true) && is_string($identifier) && $relation = $relations->get($identifier))
                 {
                     Arr::set($row, $key, $this->getRelationValue($relation, $request, $node));
                 }

@@ -89,7 +89,8 @@ class Tree
 
             $tree->push($model);
 
-            $tree = $tree->merge($this->buildFlatTreeRecursively($children, $depth + 1));
+            $descendants = $this->buildFlatTreeRecursively($children, $depth + 1);
+            $tree = $tree->merge($descendants);
         });
 
         return $tree;

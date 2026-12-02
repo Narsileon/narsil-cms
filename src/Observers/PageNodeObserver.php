@@ -128,9 +128,15 @@ class PageNodeObserver
 
             foreach (Arr::get((array) $field->{Field::SETTINGS}, TableInputData::COLUMNS, []) as $column)
             {
-                if (in_array(data_get($column, FieldData::INPUT . '.' . InputData::TYPE), app(Narsil::class)->relations(), true))
+                if (in_array(Arr::get($column, FieldData::INPUT . '.' . InputData::TYPE), app(Narsil::class)->relations(), true))
                 {
-                    $identifiers = array_merge($identifiers, Arr::flatten(Arr::pluck($translation, data_get($column, FieldData::ID))));
+                    $columnId = Arr::get($column, FieldData::ID);
+                    $columnValues = Arr::pluck($translation, $columnId);
+                    $columnIdentifiers = Arr::flatten($columnValues);
+
+                    $identifiers = collect($identifiers)
+                        ->merge($columnIdentifiers)
+                        ->all();
                 }
             }
         }
